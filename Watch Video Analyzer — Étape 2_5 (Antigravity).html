@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Watch Video Analyzer — Étape 2/5 (Antigravity)</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background-color: #090b10;
+        color: #f3f4f6;
+      }
+      input[type="range"] {
+        accent-color: #a78bfa;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f131b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #2b3446;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#090b10] text-slate-100">
+    <!-- Top Bar -->
+    <header
+      class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800/80 bg-[#0d111a] flex-wrap"
+    >
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-8 h-8 rounded-lg bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-violet-300"
+        >
+          <i data-lucide="eye" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-tight">
+            Watch Video Analyzer
+            <span
+              class="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30"
+              >2 / 5</span
+            >
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            Analyse vidéo horodatée · Captures & Export vers Google Antigravity
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/40 text-xs font-medium cursor-pointer transition"
+        >
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          Charger une vidéo
+          <input
+            id="videoInput"
+            type="file"
+            accept="video/*"
+            class="hidden"
+          />
+        </label>
+        <button
+          id="btnToggleExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition"
+        >
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          Export Antigravity
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <!-- Left: Video Player + Controls + Keyframes Grid -->
+      <section class="flex-1 flex flex-col min-w-0 p-4 gap-4 overflow-y-auto">
+        <!-- Dropzone / Video Stage -->
+        <div
+          id="videoStage"
+          class="relative w-full aspect-video rounded-xl bg-[#0d111a] border border-slate-800 overflow-hidden flex items-center justify-center"
+        >
+          <video
+            id="player"
+            class="w-full h-full object-contain hidden"
+            playsinline
+          ></video>
+
+          <!-- Empty State -->
+          <div
+            id="emptyState"
+            class="text-center px-6 max-w-md space-y-3"
+          >
+            <div
+              class="w-12 h-12 mx-auto rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-300"
+            >
+              <i data-lucide="film" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-sm font-semibold text-white">
+              Importe une vidéo pour l'analyser en local
+            </h2>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Le fichier reste 100 % sur ton téléphone ou ton ordinateur (aucun envoi vers un serveur). Tu peux aussi tester tout de suite les marqueurs horodatés avec le mode démo.
+            </p>
+            <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+              <label
+                class="px-3.5 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-semibold text-xs cursor-pointer transition"
+              >
+                Choisir un fichier MP4 / MOV
+                <input
+                  id="videoInputEmpty"
+                  type="file"
+                  accept="video/*"
+                  class="hidden"
+                />
+              </label>
+              <button
+                id="btnLoadDemo"
+                class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition"
+              >
+                Charger un exemple
+              </button>
+            </div>
+          </div>
+
+          <!-- Top-left metadata pill -->
+          <div
+            id="metaBadge"
+            class="hidden absolute top-3 left-3 text-[11px] bg-slate-950/80 backdrop-blur px-2.5 py-1 rounded-md border border-slate-700 text-slate-200 font-mono"
+          >
+            00:00.000
+          </div>
+        </div>
+
+        <!-- Transport Bar -->
+        <div
+          class="rounded-xl bg-[#0d111a] border border-slate-800 p-3 space-y-2.5"
+        >
+          <div class="flex items-center gap-2.5">
+            <input
+              id="seekSlider"
+              type="range"
+              min="0"
+              max="30"
+              step="0.01"
+              value="0"
+              class="flex-1"
+            />
+            <span
+              id="clockLabel"
+              class="font-mono text-xs text-slate-200 tabular-nums shrink-0"
+              >00:00.0 / 00:30.0</span
+            >
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button
+                id="btnPlay"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 text-xs font-semibold transition"
+              >
+                <i id="playIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span id="playLabel">Play</span>
+              </button>
+              <button
+                id="btnBack5"
+                class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-500 text-xs font-mono"
+                title="Reculer de 5 secondes"
+              >
+                -5s
+              </button>
+              <button
+                id="btnPrevFrame"
+                class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-500 text-xs font-mono"
+                title="Image précédente"
+              >
+                -1f
+              </button>
+              <button
+                id="btnNextFrame"
+                class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-500 text-xs font-mono"
+                title="Image suivante"
+              >
+                +1f
+              </button>
+              <button
+                id="btnFwd5"
+                class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-500 text-xs font-mono"
+                title="Avancer de 5 secondes"
+              >
+                +5s
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <select
+                id="speedSelect"
+                class="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-400"
+              >
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+              </select>
+              <button
+                id="btnSampleFrames"
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition"
+              >
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                6 frames clés
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Sheet -->
+        <div
+          class="rounded-xl bg-[#0d111a] border border-slate-800 p-3 space-y-2.5"
+        >
+          <div class="flex items-center justify-between">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="grid-3x3" class="w-3.5 h-3.5 text-violet-400"></i>
+              Planche de contact (Keyframes)
+            </h2>
+            <span id="frameCountLabel" class="text-[11px] text-slate-500"
+              >0 capture</span
+            >
+          </div>
+          <div
+            id="contactSheet"
+            class="grid grid-cols-2 sm:grid-cols-3 gap-2"
+          >
+            <div
+              class="col-span-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-lg"
+            >
+              Charge une vidéo puis clique sur « 6 frames clés » pour générer un aperçu horodaté.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Timestamped Markers Panel -->
+      <aside
+        class="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-slate-800/80 bg-[#0d111a] flex flex-col max-h-[60vh] lg:max-h-[calc(100vh-53px)]"
+      >
+        <div class="p-4 border-b border-slate-800/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2
+              class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5"
+            >
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 text-violet-400"></i>
+              Marqueurs horodatés
+            </h2>
+            <span
+              id="markerCountBadge"
+              class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300"
+              >0 note</span
+            >
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select
+              id="noteCategory"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-violet-400"
+            >
+              <option value="Plan / Coupe">Plan / Coupe</option>
+              <option value="Mouvement caméra">Mouvement caméra</option>
+              <option value="Style / Lumière">Style / Lumière</option>
+              <option value="Audio / Voix">Audio / Voix</option>
+              <option value="À corriger">À corriger</option>
+            </select>
+            <button
+              id="btnAddMarker"
+              class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-semibold text-xs transition"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Marquer ici
+            </button>
+          </div>
+
+          <textarea
+            id="noteText"
+            rows="2"
+            placeholder="Décris ce que tu vois ou ce qu'il faut reproduire à ce moment..."
+            class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-400 resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Filter & List -->
+        <div class="px-4 py-2 border-b border-slate-800/60 flex items-center gap-1.5 overflow-x-auto">
+          <button
+            data-filter="ALL"
+            class="filter-btn shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium bg-violet-500/20 text-violet-200 border border-violet-500/40"
+          >
+            Tout
+          </button>
+          <button
+            data-filter="Plan / Coupe"
+            class="filter-btn shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800"
+          >
+            Plans
+          </button>
+          <button
+            data-filter="Mouvement caméra"
+            class="filter-btn shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800"
+          >
+            Caméra
+          </button>
+          <button
+            data-filter="À corriger"
+            class="filter-btn shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800"
+          >
+            Corrections
+          </button>
+        </div>
+
+        <div id="markersList" class="flex-1 overflow-y-auto p-3 space-y-2">
+          <div class="py-8 text-center text-xs text-slate-500">
+            Aucun marqueur pour l'instant. Mets la vidéo au moment voulu et clique sur « Marquer ici ».
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Export Overlay -->
+    <div
+      id="exportPanel"
+      class="hidden fixed inset-0 z-30 bg-[#090b10]/95 backdrop-blur-sm flex flex-col p-4 lg:p-6"
+    >
+      <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+        <div>
+          <h2 class="text-base font-semibold text-white">
+            Export Watch vers Google Antigravity
+          </h2>
+          <p class="text-xs text-slate-400">
+            Récupère ton analyse horodatée en prompt, JSON ou fichier <code>VIDEO.md</code>.
+          </p>
+        </div>
+        <button
+          id="btnCloseExport"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium"
+        >
+          Fermer
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+        <button
+          data-tab="prompt"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-500 text-slate-950"
+        >
+          Prompt Antigravity
+        </button>
+        <button
+          data-tab="markdown"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          VIDEO.md
+        </button>
+        <button
+          data-tab="json"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          JSON
+        </button>
+        <div class="flex-1"></div>
+        <button
+          id="btnCopyExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition"
+        >
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copier
+        </button>
+        <button
+          id="btnDownloadExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-medium transition"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Télécharger
+        </button>
+      </div>
+
+      <textarea
+        id="exportOutput"
+        readonly
+        class="flex-1 w-full rounded-xl bg-[#0d111a] border border-slate-800 p-4 font-mono text-xs text-violet-100 leading-relaxed focus:outline-none resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Hidden capture canvas -->
+    <canvas id="captureCanvas" class="hidden"></canvas>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"
+    ></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const state = {
+        fileName: "aucune-video",
+        duration: 30,
+        width: 1920,
+        height: 1080,
+        currentTime: 0,
+        hasVideo: false,
+        demoMode: false,
+        demoPlaying: false,
+        filter: "ALL",
+        exportTab: "prompt",
+        markers: [],
+        keyframes: [],
+      };
+
+      const CAT_STYLES = {
+        "Plan / Coupe": "bg-sky-500/15 text-sky-300 border-sky-500/30",
+        "Mouvement caméra": "bg-violet-500/15 text-violet-300 border-violet-500/30",
+        "Style / Lumière": "bg-amber-500/15 text-amber-300 border-amber-500/30",
+        "Audio / Voix": "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+        "À corriger": "bg-rose-500/15 text-rose-300 border-rose-500/30",
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0");
+        el.classList.add("opacity-100");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("opacity-100");
+          el.classList.add("opacity-0");
+        }, 2200);
+      }
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
+        const mins = Math.floor(s / 60);
+        const rem = Math.floor(s % 60);
+        const tenths = Math.floor((s % 1) * 10);
+        return (
+          String(mins).padStart(2, "0") +
+          ":" +
+          String(rem).padStart(2, "0") +
+          "." +
+          tenths
+        );
+      }
+
+      function fmtTimeFull(sec) {
+        const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
+        const mins = Math.floor(s / 60);
+        const rem = Math.floor(s % 60);
+        const ms = Math.floor((s % 1) * 1000);
+        return (
+          String(mins).padStart(2, "0") +
+          ":" +
+          String(rem).padStart(2, "0") +
+          "." +
+          String(ms).padStart(3, "0")
+        );
+      }
+
+      function updateClockUI() {
+        $("seekSlider").value = state.currentTime.toFixed(2);
+        $("clockLabel").textContent =
+          fmtTime(state.currentTime) + " / " + fmtTime(state.duration);
+        $("metaBadge").textContent =
+          fmtTimeFull(state.currentTime) +
+          " · " +
+          state.width +
+          "×" +
+          state.height;
+      }
+
+      function syncPlayUI(isPlaying) {
+        $("playLabel").textContent = isPlaying ? "Pause" : "Play";
+        $("playIcon").setAttribute("data-lucide", isPlaying ? "pause" : "play");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      const player = $("player");
+      let currentObjectUrl = null;
+
+      function handleVideoFile(file) {
+        if (!file) return;
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(file);
+        state.fileName = file.name;
+        state.hasVideo = true;
+        state.demoMode = false;
+        state.demoPlaying = false;
+        state.keyframes = [];
+        renderContactSheet();
+
+        player.src = currentObjectUrl;
+        player.classList.remove("hidden");
+        $("emptyState").classList.add("hidden");
+        $("metaBadge").classList.remove("hidden");
+        player.load();
+        showToast("Vidéo chargée en local : " + file.name);
+      }
+
+      player.addEventListener("loadedmetadata", () => {
+        state.duration = player.duration || 1;
+        state.width = player.videoWidth || 1920;
+        state.height = player.videoHeight || 1080;
+        state.currentTime = 0;
+        $("seekSlider").max = String(state.duration);
+        updateClockUI();
+      });
+
+      player.addEventListener("timeupdate", () => {
+        state.currentTime = player.currentTime;
+        updateClockUI();
+      });
+
+      player.addEventListener("play", () => syncPlayUI(true));
+      player.addEventListener("pause", () => syncPlayUI(false));
+
+      function captureCurrentThumb() {
+        if (!state.hasVideo || player.readyState < 2) return null;
+        const canvas = $("captureCanvas");
+        const w = 320;
+        const h = Math.max(
+          120,
+          Math.round((w * (player.videoHeight || 9)) / (player.videoWidth || 16))
+        );
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(player, 0, 0, w, h);
+        try {
+          return canvas.toDataURL("image/jpeg", 0.72);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function seekTo(sec) {
+        const clamped = Math.max(0, Math.min(state.duration, sec));
+        state.currentTime = clamped;
+        if (state.hasVideo) {
+          player.currentTime = clamped;
+        }
+        updateClockUI();
+      }
+
+      function addMarker(customObj) {
+        const category = customObj ? customObj.category : $("noteCategory").value;
+        const text = customObj
+          ? customObj.text
+          : $("noteText").value.trim() || "Note horodatée";
+        const time = customObj ? customObj.time : state.currentTime;
+        const thumb = customObj ? null : captureCurrentThumb();
+
+        state.markers.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          time: Number(time.toFixed(2)),
+          category,
+          text,
+          thumb,
+        });
+        state.markers.sort((a, b) => a.time - b.time);
+
+        if (!customObj) {
+          $("noteText").value = "";
+          showToast("Marqueur ajouté à " + fmtTime(time));
+        }
+        renderMarkers();
+      }
+
+      function renderMarkers() {
+        const list = $("markersList");
+        const visible =
+          state.filter === "ALL"
+            ? state.markers
+            : state.markers.filter((m) => m.category === state.filter);
+
+        $("markerCountBadge").textContent =
+          state.markers.length +
+          (state.markers.length > 1 ? " notes" : " note");
+
+        if (visible.length === 0) {
+          list.innerHTML =
+            '<div class="py-8 text-center text-xs text-slate-500">Aucun marqueur dans ce filtre.</div>';
+          return;
+        }
+
+        list.innerHTML = visible
+          .map((m) => {
+            const badgeCls =
+              CAT_STYLES[m.category] ||
+              "bg-slate-800 text-slate-300 border-slate-700";
+            const imgHtml = m.thumb
+              ? `<img src="${m.thumb}" alt="Frame" class="w-20 h-12 object-cover rounded-md border border-slate-700 shrink-0" />`
+              : "";
+            return `
+              <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <button data-jump="${m.time}" class="jump-btn font-mono text-xs font-semibold text-violet-300 hover:text-violet-200 underline decoration-violet-500/40">
+                    ${fmtTimeFull(m.time)}
+                  </button>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border ${badgeCls}">${m.category}</span>
+                  <button data-del="${m.id}" class="del-btn text-slate-500 hover:text-rose-400 transition ml-auto" title="Supprimer">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  ${imgHtml}
+                  <p class="text-xs text-slate-200 leading-relaxed break-words flex-1">${escapeHtml(m.text)}</p>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        list.querySelectorAll(".jump-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            seekTo(parseFloat(b.dataset.jump));
+          });
+        });
+        list.querySelectorAll(".del-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const id = parseInt(b.dataset.del, 10);
+            state.markers = state.markers.filter((x) => x.id !== id);
+            renderMarkers();
+            showToast("Marqueur supprimé");
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderContactSheet() {
+        const grid = $("contactSheet");
+        $("frameCountLabel").textContent =
+          state.keyframes.length +
+          (state.keyframes.length > 1 ? " captures" : " capture");
+
+        if (state.keyframes.length === 0) {
+          grid.innerHTML =
+            '<div class="col-span-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-lg">Charge une vidéo puis clique sur « 6 frames clés » pour générer un aperçu horodaté.</div>';
+          return;
+        }
+
+        grid.innerHTML = state.keyframes
+          .map(
+            (kf) => `
+          <button data-kf="${kf.time}" class="kf-btn group relative rounded-lg overflow-hidden border border-slate-800 hover:border-violet-400 transition text-left bg-slate-950">
+            <img src="${kf.dataUrl}" alt="${fmtTime(kf.time)}" class="w-full aspect-video object-cover" />
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-950/85 text-[10px] font-mono text-violet-200 border border-slate-700">
+              ${fmtTime(kf.time)}
+            </span>
+          </button>`
+          )
+          .join("");
+
+        grid.querySelectorAll(".kf-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            seekTo(parseFloat(btn.dataset.kf));
+          });
+        });
+      }
+
+      async function generateKeyframes() {
+        if (!state.hasVideo || player.readyState < 1) {
+          showToast("Charge d'abord une vidéo locale (MP4 / MOV)");
+          return;
+        }
+        player.pause();
+        const savedTime = player.currentTime;
+        const count = 6;
+        const newFrames = [];
+
+        for (let i = 0; i < count; i++) {
+          const t = (state.duration * (i + 0.5)) / count;
+          await new Promise((resolve) => {
+            const onSeeked = () => {
+              player.removeEventListener("seeked", onSeeked);
+              resolve();
+            };
+            player.addEventListener("seeked", onSeeked);
+            player.currentTime = t;
+          });
+          const dataUrl = captureCurrentThumb();
+          if (dataUrl) newFrames.push({ time: t, dataUrl });
+        }
+
+        player.currentTime = savedTime;
+        state.keyframes = newFrames;
+        renderContactSheet();
+        showToast("Planche de 6 frames générée");
+      }
+
+      // Export Generators
+      function buildPromptExport() {
+        const lines = [
+          `/watch Analyse et planifie la reproduction de la video "${state.fileName}" (${fmtTime(state.duration)}, ${state.width}x${state.height}).`,
+          "",
+          "Marqueurs horodates :",
+        ];
+        if (state.markers.length === 0) {
+          lines.push("- (Ajoute des marqueurs dans Watch Video Analyzer avant d'exporter)");
+        } else {
+          state.markers.forEach((m) => {
+            lines.push(`- [${fmtTimeFull(m.time)}] (${m.category}) ${m.text}`);
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function buildMarkdownExport() {
+        const lines = [
+          `# VIDEO.md — ${state.fileName}`,
+          "",
+          `- **Duree** : ${fmtTimeFull(state.duration)}`,
+          `- **Resolution** : ${state.width}x${state.height}`,
+          `- **Marqueurs** : ${state.markers.length}`,
+          "",
+          "## Timeline des observations",
+          "",
+        ];
+        if (state.markers.length === 0) {
+          lines.push("_Aucune observation enregistree._");
+        } else {
+          state.markers.forEach((m) => {
+            lines.push(`- **${fmtTimeFull(m.time)}** — \`${m.category}\` : ${m.text}`);
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function buildJsonExport() {
+        return JSON.stringify(
+          {
+            skill: "watch-video-analyzer",
+            version: "1.0",
+            fileName: state.fileName,
+            durationSeconds: Number(state.duration.toFixed(2)),
+            resolution: { width: state.width, height: state.height },
+            markers: state.markers.map((m) => ({
+              timeSeconds: m.time,
+              timestamp: fmtTimeFull(m.time),
+              category: m.category,
+              note: m.text,
+            })),
+          },
+          null,
+          2
+        );
+      }
+
+      function refreshExportText() {
+        if (state.exportTab === "prompt") {
+          $("exportOutput").value = buildPromptExport();
+        } else if (state.exportTab === "markdown") {
+          $("exportOutput").value = buildMarkdownExport();
+        } else {
+          $("exportOutput").value = buildJsonExport();
+        }
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast("Copié dans le presse-papiers"))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copié dans le presse-papiers");
+        } catch (e) {
+          showToast("Sélectionne le texte puis Ctrl+C");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Téléchargement : " + filename);
+      }
+
+      // Wire events
+      $("videoInput").addEventListener("change", (e) => handleVideoFile(e.target.files[0]));
+      $("videoInputEmpty").addEventListener("change", (e) => handleVideoFile(e.target.files[0]));
+
+      $("btnLoadDemo").addEventListener("click", () => {
+        state.fileName = "demo-documentaire-3d.mp4";
+        state.duration = 28;
+        state.width = 1920;
+        state.height = 1080;
+        state.demoMode = true;
+        state.markers = [];
+        $("seekSlider").max = "28";
+        $("metaBadge").classList.remove("hidden");
+        addMarker({
+          time: 0.5,
+          category: "Plan / Coupe",
+          text: "Ouverture plan large sur l'obélisque éclairé en contre-jour.",
+        });
+        addMarker({
+          time: 7.4,
+          category: "Mouvement caméra",
+          text: "Travelling latéral lent vers la droite (easing fluide, 4s).",
+        });
+        addMarker({
+          time: 14.2,
+          category: "Style / Lumière",
+          text: "Rim light bleutée froide qui détache nettement la silhouette.",
+        });
+        addMarker({
+          time: 21.8,
+          category: "À corriger",
+          text: "Légère coupure d'ombre sur le socle à vérifier avant l'export final.",
+        });
+        seekTo(0);
+        showToast("Exemple de 4 marqueurs chargé");
+      });
+
+      $("btnPlay").addEventListener("click", () => {
+        if (state.hasVideo) {
+          if (player.paused) player.play();
+          else player.pause();
+        } else {
+          state.demoPlaying = !state.demoPlaying;
+          syncPlayUI(state.demoPlaying);
+        }
+      });
+
+      $("btnBack5").addEventListener("click", () => seekTo(state.currentTime - 5));
+      $("btnFwd5").addEventListener("click", () => seekTo(state.currentTime + 5));
+      $("btnPrevFrame").addEventListener("click", () => seekTo(state.currentTime - 1 / 30));
+      $("btnNextFrame").addEventListener("click", () => seekTo(state.currentTime + 1 / 30));
+
+      $("seekSlider").addEventListener("input", (e) => {
+        seekTo(parseFloat(e.target.value));
+      });
+
+      $("speedSelect").addEventListener("change", (e) => {
+        const rate = parseFloat(e.target.value);
+        if (state.hasVideo) player.playbackRate = rate;
+        showToast("Vitesse : " + rate + "x");
+      });
+
+      $("btnSampleFrames").addEventListener("click", generateKeyframes);
+      $("btnAddMarker").addEventListener("click", () => addMarker());
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach((b) => {
+            b.className =
+              "filter-btn shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800";
+          });
+          btn.className =
+            "filter-btn shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium bg-violet-500/20 text-violet-200 border border-violet-500/40";
+          renderMarkers();
+        });
+      });
+
+      $("btnToggleExport").addEventListener("click", () => {
+        refreshExportText();
+        $("exportPanel").classList.remove("hidden");
+      });
+
+      $("btnCloseExport").addEventListener("click", () => {
+        $("exportPanel").classList.add("hidden");
+      });
+
+      document.querySelectorAll(".export-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.exportTab = btn.dataset.tab;
+          document.querySelectorAll(".export-tab").forEach((b) => {
+            b.className =
+              "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700";
+          });
+          btn.className =
+            "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-500 text-slate-950";
+          refreshExportText();
+        });
+      });
+
+      $("btnCopyExport").addEventListener("click", () => copyText($("exportOutput").value));
+      $("btnDownloadExport").addEventListener("click", () => {
+        const content = $("exportOutput").value;
+        if (state.exportTab === "json") {
+          downloadFile("watch-analysis.json", content, "application/json");
+        } else if (state.exportTab === "markdown") {
+          downloadFile("VIDEO.md", content, "text/markdown");
+        } else {
+          downloadFile("prompt-watch-antigravity.txt", content, "text/plain");
+        }
+      });
+
+      // Demo clock timer
+      let lastStamp = performance.now();
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min(0.1, (now - lastStamp) / 1000);
+        lastStamp = now;
+        if (!state.hasVideo && state.demoPlaying) {
+          const next = (state.currentTime + dt) % state.duration;
+          state.currentTime = next;
+          updateClockUI();
+        }
+      }
+
+      if (window.lucide) lucide.createIcons();
+      updateClockUI();
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>
