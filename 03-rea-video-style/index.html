@@ -649,7 +649,7 @@
           .map((s, i) => `  ${i + 1}. [${s.time}] (${s.type}) ${s.desc}`)
           .join("\n");
         return [
-          `Applique exactement cette fiche de style REAS ("${state.styleName}") :`,
+          `/rea-video-style Applique exactement cette fiche de style REAS ("${state.styleName}") :`,
           `- Genre : ${state.genre} | Eclairage : ${state.lighting}`,
           `- Rythme : ~${state.pace.toFixed(1)}s par plan | Transitions : ${state.transition}`,
           `- Typographie : ${state.fontStyle}`,

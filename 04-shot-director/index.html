@@ -733,9 +733,12 @@
       });
 
       $("simSlider").addEventListener("input", (e) => {
-        state.playing = false;
-        $("playLabel").textContent = "Play";
-        $("playIcon").setAttribute("data-lucide", "play");
+        if (state.playing) {
+          state.playing = false;
+          $("playLabel").textContent = "Play";
+          $("playIcon").setAttribute("data-lucide", "play");
+          if (window.lucide) lucide.createIcons();
+        }
         state.progress = parseFloat(e.target.value);
         drawSimulator();
       });
