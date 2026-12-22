@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shot Director — Étape 4/5 (Antigravity)</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background-color: #090b10;
+        color: #f3f4f6;
+      }
+      input[type="range"] {
+        accent-color: #f43f5e;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f131b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #2b3446;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#090b10] text-slate-100">
+    <!-- Top Bar -->
+    <header
+      class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800/80 bg-[#0d111a] flex-wrap"
+    >
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-8 h-8 rounded-lg bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300"
+        >
+          <i data-lucide="clapperboard" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-tight">
+            Shot Director
+            <span
+              class="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30"
+              >4 / 5</span
+            >
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            Direction caméra & découpage de plans · Export vers Google Antigravity
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span
+          id="totalDurationPill"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs text-slate-200"
+          >Total : 14.0s</span
+        >
+        <button
+          id="btnToggleExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition"
+        >
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          Export Antigravity
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <!-- Left: Shot Builder Form -->
+      <aside
+        class="w-full lg:w-96 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-[#0d111a] overflow-y-auto p-4 space-y-4 max-h-[55vh] lg:max-h-[calc(100vh-53px)]"
+      >
+        <h2
+          class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+        >
+          <i data-lucide="video" class="w-3.5 h-3.5 text-rose-400"></i>
+          Nouveau plan (Direction précise)
+        </h2>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="space-y-1">
+              <span class="text-slate-400">Mouvement caméra</span>
+              <select
+                id="inMove"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 focus:outline-none focus:border-rose-400"
+              >
+                <option value="push-in">Push-in lent (Dolly avant)</option>
+                <option value="pull-back">Pull-back (Révélation)</option>
+                <option value="truck">Travelling latéral</option>
+                <option value="orbit">Orbite 360°</option>
+                <option value="crane-up">Grue ascendante</option>
+                <option value="tilt-down">Plongée / Tilt bas</option>
+                <option value="pan">Panoramique (Pan)</option>
+                <option value="static">Plan fixe (Verrouillé)</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-400">Cadrage</span>
+              <select
+                id="inFraming"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 focus:outline-none focus:border-rose-400"
+              >
+                <option value="Plan très large">Plan très large</option>
+                <option value="Plan large">Plan large</option>
+                <option value="Plan moyen" selected>Plan moyen</option>
+                <option value="Gros plan">Gros plan</option>
+                <option value="Très gros plan">Très gros plan</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="space-y-1">
+              <span class="text-slate-400">Durée (sec)</span>
+              <input
+                id="inDuration"
+                type="number"
+                min="1"
+                max="30"
+                step="0.5"
+                value="4"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 font-mono focus:outline-none focus:border-rose-400"
+              />
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-400">Vitesse</span>
+              <select
+                id="inSpeed"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 focus:outline-none focus:border-rose-400"
+              >
+                <option value="Lente et posée">Lente et posée</option>
+                <option value="Moyenne fluide">Moyenne fluide</option>
+                <option value="Rapide / nerveuse">Rapide / nerveuse</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="space-y-1 block">
+            <span class="text-slate-400">Intention / Émotion</span>
+            <select
+              id="inMood"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 focus:outline-none focus:border-rose-400"
+            >
+              <option value="Tension">Tension / Suspense</option>
+              <option value="Révélation">Révélation spectaculaire</option>
+              <option value="Émerveillement">Émerveillement</option>
+              <option value="Mystère">Mystère / Calme</option>
+              <option value="Énergie">Énergie / Rythme</option>
+            </select>
+          </label>
+
+          <label class="space-y-1 block">
+            <span class="text-slate-400">Départ → Arrivée de la caméra</span>
+            <input
+              id="inStartEnd"
+              type="text"
+              placeholder="Ex : Plan moyen face → Gros plan yeux"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400"
+            />
+          </label>
+
+          <label class="space-y-1 block">
+            <span class="text-slate-400">Action visible à l'écran</span>
+            <textarea
+              id="inAction"
+              rows="2"
+              placeholder="Ex : Le sujet lève les yeux pendant que la lumière s'intensifie..."
+              class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400 resize-none"
+            ></textarea>
+          </label>
+
+          <label class="space-y-1 block">
+            <span class="text-slate-400">Ce qui doit rester fixe (règle d'or)</span>
+            <input
+              id="inLocked"
+              type="text"
+              value="Le sujet ne bouge pas, même éclairage et décor"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 focus:outline-none focus:border-rose-400"
+            />
+          </label>
+
+          <button
+            id="btnAddShot"
+            class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-slate-950 font-semibold text-xs transition"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Ajouter ce plan à la shotlist
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right: Animated Camera Preview + Shotlist -->
+      <section class="flex-1 flex flex-col min-w-0 p-4 gap-4 overflow-y-auto">
+        <!-- Animated Viewfinder -->
+        <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="aperture" class="w-3.5 h-3.5 text-rose-400"></i>
+              Simulateur de trajectoire caméra (16:9)
+            </h2>
+            <span
+              id="activeShotTitle"
+              class="text-xs font-medium text-rose-300"
+              >Plan 1 · Push-in lent</span
+            >
+          </div>
+
+          <div
+            class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#0b0e16] border border-slate-700/80"
+          >
+            <!-- Grid SVG + animated camera rectangle -->
+            <canvas id="camCanvas" class="w-full h-full block"></canvas>
+
+            <!-- HUD Overlay -->
+            <div
+              class="absolute top-3 left-3 flex items-center gap-2 text-[11px] bg-slate-950/80 px-2.5 py-1 rounded border border-slate-700 font-mono"
+            >
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              <span id="hudCamMove">REC · PUSH-IN</span>
+            </div>
+            <div
+              id="hudClock"
+              class="absolute top-3 right-3 text-[11px] bg-slate-950/80 px-2.5 py-1 rounded border border-slate-700 font-mono text-slate-200"
+            >
+              0.0s / 4.0s
+            </div>
+            <div
+              id="hudFooter"
+              class="absolute bottom-3 left-3 right-3 text-xs bg-slate-950/80 px-3 py-2 rounded-lg border border-slate-800 text-slate-200 truncate"
+            >
+              Sujet centré, caméra avance lentement vers la silhouette.
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button
+              id="btnTogglePlay"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-slate-950 text-xs font-semibold transition"
+            >
+              <i id="playIcon" data-lucide="pause" class="w-3.5 h-3.5"></i>
+              <span id="playLabel">Pause</span>
+            </button>
+            <input
+              id="simSlider"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0"
+              class="flex-1"
+            />
+            <span id="simPercent" class="font-mono text-xs text-slate-400 w-10 text-right">0%</span>
+          </div>
+        </div>
+
+        <!-- Shotlist -->
+        <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="list-video" class="w-3.5 h-3.5 text-rose-400"></i>
+              Shotlist (clique sur un plan pour le simuler)
+            </h2>
+            <span id="shotCountBadge" class="text-[11px] text-slate-500">3 plans</span>
+          </div>
+          <div id="shotList" class="space-y-2"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Export Overlay -->
+    <div
+      id="exportPanel"
+      class="hidden fixed inset-0 z-30 bg-[#090b10]/95 backdrop-blur-sm flex flex-col p-4 lg:p-6"
+    >
+      <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+        <div>
+          <h2 class="text-base font-semibold text-white">
+            Export Shot Director vers Google Antigravity
+          </h2>
+          <p class="text-xs text-slate-400">
+            Récupère toute ta réalisation en prompt précis, Markdown ou JSON.
+          </p>
+        </div>
+        <button
+          id="btnCloseExport"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium"
+        >
+          Fermer
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+        <button
+          data-tab="prompt"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500 text-slate-950"
+        >
+          Prompt Antigravity
+        </button>
+        <button
+          data-tab="markdown"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          SHOTLIST.md
+        </button>
+        <button
+          data-tab="json"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          JSON
+        </button>
+        <div class="flex-1"></div>
+        <button
+          id="btnCopyExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition"
+        >
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copier
+        </button>
+        <button
+          id="btnDownloadExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-medium transition"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Télécharger
+        </button>
+      </div>
+
+      <textarea
+        id="exportOutput"
+        readonly
+        class="flex-1 w-full rounded-xl bg-[#0d111a] border border-slate-800 p-4 font-mono text-xs text-rose-100 leading-relaxed focus:outline-none resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"
+    ></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const MOVE_LABELS = {
+        "push-in": "Push-in lent",
+        "pull-back": "Pull-back",
+        truck: "Travelling latéral",
+        orbit: "Orbite 360°",
+        "crane-up": "Grue ascendante",
+        "tilt-down": "Plongée / Tilt bas",
+        pan: "Panoramique",
+        static: "Plan fixe",
+      };
+
+      const state = {
+        selectedId: 1,
+        progress: 0,
+        playing: true,
+        exportTab: "prompt",
+        shots: [
+          {
+            id: 1,
+            move: "push-in",
+            framing: "Plan large",
+            duration: 4.0,
+            speed: "Lente et posée",
+            mood: "Mystère",
+            startEnd: "Plan large d'ensemble → Plan moyen",
+            action: "Le monument reste immobile dans la brume, la caméra s'approche doucement.",
+            locked: "Monument fixe, même lumière rasante",
+          },
+          {
+            id: 2,
+            move: "orbit",
+            framing: "Plan moyen",
+            duration: 6.0,
+            speed: "Moyenne fluide",
+            mood: "Révélation",
+            startEnd: "Face → 3/4 arrière en arc de cercle",
+            action: "Rotation continue autour du sujet éclairé en rim light bleutée.",
+            locked: "Distance caméra constante, horizon stable",
+          },
+          {
+            id: 3,
+            move: "static",
+            framing: "Gros plan",
+            duration: 4.0,
+            speed: "Lente et posée",
+            mood: "Tension",
+            startEnd: "Caméra verrouillée sur le détail central",
+            action: "Micro-variations de lumière et particules en suspension devant l'objectif.",
+            locked: "Zéro mouvement caméra, cadrage strict",
+          },
+        ],
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0");
+        el.classList.add("opacity-100");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("opacity-100");
+          el.classList.add("opacity-0");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getSelectedShot() {
+        return (
+          state.shots.find((s) => s.id === state.selectedId) || state.shots[0] || null
+        );
+      }
+
+      function easeInOut(t) {
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      }
+
+      function drawSimulator() {
+        const canvas = $("camCanvas");
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(320, Math.round(rect.width || 640));
+        const h = Math.max(180, Math.round(rect.height || 360));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+
+        // Background + subtle rule-of-thirds grid
+        ctx.fillStyle = "#0b0e16";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo((w * i) / 3, 0);
+          ctx.lineTo((w * i) / 3, h);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, (h * i) / 3);
+          ctx.lineTo(w, (h * i) / 3);
+          ctx.stroke();
+        }
+
+        const shot = getSelectedShot();
+        if (!shot) return;
+
+        const e = easeInOut(state.progress);
+        const cx = w / 2;
+        const cy = h / 2;
+
+        // Draw subject silhouette
+        ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(w, h) * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Compute simulated camera box (center x, y, scale)
+        let bx = cx, by = cy, scale = 0.65;
+        if (shot.move === "push-in") {
+          scale = 0.85 - e * 0.42;
+        } else if (shot.move === "pull-back") {
+          scale = 0.42 + e * 0.46;
+        } else if (shot.move === "truck") {
+          bx = cx - w * 0.18 + e * w * 0.36;
+          scale = 0.52;
+        } else if (shot.move === "pan") {
+          bx = cx + w * 0.16 - e * w * 0.32;
+          scale = 0.58;
+        } else if (shot.move === "crane-up") {
+          by = cy + h * 0.18 - e * h * 0.36;
+          scale = 0.55;
+        } else if (shot.move === "tilt-down") {
+          by = cy - h * 0.18 + e * h * 0.36;
+          scale = 0.55;
+        } else if (shot.move === "orbit") {
+          const a = state.progress * Math.PI * 2;
+          bx = cx + Math.cos(a) * w * 0.22;
+          by = cy + Math.sin(a) * h * 0.16;
+          scale = 0.42;
+          // Orbit dashed ring
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = "rgba(244,63,94,0.35)";
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, w * 0.22, h * 0.16, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          scale = 0.52;
+        }
+
+        const rw = w * scale;
+        const rh = h * scale;
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx - rw / 2, by - rh / 2, rw, rh);
+
+        // Corner ticks
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        const idx = state.shots.findIndex((s) => s.id === shot.id) + 1;
+        $("activeShotTitle").textContent =
+          `Plan ${idx} · ${MOVE_LABELS[shot.move] || shot.move}`;
+        $("hudCamMove").textContent =
+          `REC · ${(MOVE_LABELS[shot.move] || shot.move).toUpperCase()}`;
+        $("hudClock").textContent =
+          `${(state.progress * shot.duration).toFixed(1)}s / ${shot.duration.toFixed(1)}s`;
+        $("hudFooter").textContent = shot.action;
+        $("simSlider").value = state.progress.toFixed(2);
+        $("simPercent").textContent = Math.round(state.progress * 100) + "%";
+      }
+
+      function renderShotList() {
+        const total = state.shots.reduce((acc, s) => acc + (s.duration || 0), 0);
+        $("totalDurationPill").textContent = `Total : ${total.toFixed(1)}s`;
+        $("shotCountBadge").textContent =
+          state.shots.length + (state.shots.length > 1 ? " plans" : " plan");
+
+        const list = $("shotList");
+        if (state.shots.length === 0) {
+          list.innerHTML =
+            '<div class="py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-lg">Ajoute ton premier plan à gauche.</div>';
+          return;
+        }
+
+        let cursor = 0;
+        list.innerHTML = state.shots
+          .map((s, idx) => {
+            const start = cursor;
+            cursor += s.duration;
+            const active = s.id === state.selectedId;
+            return `
+            <div data-pick="${s.id}" class="pick-shot cursor-pointer rounded-lg border p-3 transition space-y-1.5 ${
+              active
+                ? "bg-rose-500/10 border-rose-500/60"
+                : "bg-slate-900/80 border-slate-800 hover:border-slate-600"
+            }">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center justify-center text-xs font-bold">${idx + 1}</span>
+                  <span class="text-xs font-semibold text-white">${MOVE_LABELS[s.move] || s.move}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(s.framing)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[11px] text-rose-200">${start.toFixed(1)}s → ${cursor.toFixed(1)}s</span>
+                  <button data-del="${s.id}" class="del-shot text-slate-500 hover:text-rose-400 transition" title="Supprimer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <p class="text-xs text-slate-300">${escapeHtml(s.action)}</p>
+              <p class="text-[11px] text-slate-400">
+                <strong class="text-slate-300">Départ→Arrivée :</strong> ${escapeHtml(s.startEnd)} ·
+                <strong class="text-slate-300">Fixe :</strong> ${escapeHtml(s.locked)}
+              </p>
+            </div>`;
+          })
+          .join("");
+
+        list.querySelectorAll(".pick-shot").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest(".del-shot")) return;
+            state.selectedId = parseInt(el.dataset.pick, 10);
+            state.progress = 0;
+            renderShotList();
+            drawSimulator();
+          });
+        });
+
+        list.querySelectorAll(".del-shot").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = parseInt(btn.dataset.del, 10);
+            state.shots = state.shots.filter((x) => x.id !== id);
+            if (state.selectedId === id) {
+              state.selectedId = state.shots[0] ? state.shots[0].id : null;
+            }
+            renderShotList();
+            drawSimulator();
+            showToast("Plan supprimé");
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Export builders
+      function buildPromptExport() {
+        const lines = [
+          `/shot-director Realise exactement cette sequence (${state.shots.length} plans) :`,
+          "",
+        ];
+        let cursor = 0;
+        state.shots.forEach((s, i) => {
+          const st = cursor.toFixed(1);
+          cursor += s.duration;
+          lines.push(
+            `Plan ${i + 1} [${st}s - ${cursor.toFixed(1)}s] (${s.framing} | ${MOVE_LABELS[s.move]} | ${s.speed} | ${s.mood})`
+          );
+          lines.push(`- Trajectoire : ${s.startEnd}`);
+          lines.push(`- Action : ${s.action}`);
+          lines.push(`- Reste fixe : ${s.locked}`);
+          lines.push("");
+        });
+        return lines.join("\n");
+      }
+
+      function buildMarkdownExport() {
+        const lines = ["# SHOTLIST.md", ""];
+        let cursor = 0;
+        state.shots.forEach((s, i) => {
+          const st = cursor.toFixed(1);
+          cursor += s.duration;
+          lines.push(`## Plan ${i + 1} — ${MOVE_LABELS[s.move]} (${st}s → ${cursor.toFixed(1)}s)`);
+          lines.push(`- **Cadrage** : ${s.framing} | **Vitesse** : ${s.speed} | **Intention** : ${s.mood}`);
+          lines.push(`- **Trajectoire** : ${s.startEnd}`);
+          lines.push(`- **Action** : ${s.action}`);
+          lines.push(`- **Reste fixe** : ${s.locked}`);
+          lines.push("");
+        });
+        return lines.join("\n");
+      }
+
+      function buildJsonExport() {
+        return JSON.stringify(
+          { skill: "shot-director", version: "1.0", shots: state.shots },
+          null,
+          2
+        );
+      }
+
+      function refreshExportText() {
+        if (state.exportTab === "prompt") $("exportOutput").value = buildPromptExport();
+        else if (state.exportTab === "markdown") $("exportOutput").value = buildMarkdownExport();
+        else $("exportOutput").value = buildJsonExport();
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast("Copié dans le presse-papiers"))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copié dans le presse-papiers");
+        } catch (e) {
+          showToast("Sélectionne le texte puis Ctrl+C");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Téléchargement : " + filename);
+      }
+
+      // Wire events
+      $("btnAddShot").addEventListener("click", () => {
+        const newShot = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          move: $("inMove").value,
+          framing: $("inFraming").value,
+          duration: Math.max(1, parseFloat($("inDuration").value) || 4),
+          speed: $("inSpeed").value,
+          mood: $("inMood").value,
+          startEnd: $("inStartEnd").value.trim() || "Départ fluide → arrêt net",
+          action: $("inAction").value.trim() || "Action visuelle principale du plan.",
+          locked: $("inLocked").value.trim() || "Décor et lumière stables",
+        };
+        state.shots.push(newShot);
+        state.selectedId = newShot.id;
+        state.progress = 0;
+        $("inAction").value = "";
+        renderShotList();
+        drawSimulator();
+        showToast("Plan ajouté à la shotlist");
+      });
+
+      $("btnTogglePlay").addEventListener("click", () => {
+        state.playing = !state.playing;
+        $("playLabel").textContent = state.playing ? "Pause" : "Play";
+        $("playIcon").setAttribute("data-lucide", state.playing ? "pause" : "play");
+        if (window.lucide) lucide.createIcons();
+      });
+
+      $("simSlider").addEventListener("input", (e) => {
+        state.playing = false;
+        $("playLabel").textContent = "Play";
+        $("playIcon").setAttribute("data-lucide", "play");
+        state.progress = parseFloat(e.target.value);
+        drawSimulator();
+      });
+
+      $("btnToggleExport").addEventListener("click", () => {
+        refreshExportText();
+        $("exportPanel").classList.remove("hidden");
+      });
+      $("btnCloseExport").addEventListener("click", () => {
+        $("exportPanel").classList.add("hidden");
+      });
+
+      document.querySelectorAll(".export-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.exportTab = btn.dataset.tab;
+          document.querySelectorAll(".export-tab").forEach((b) => {
+            b.className =
+              "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700";
+          });
+          btn.className =
+            "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500 text-slate-950";
+          refreshExportText();
+        });
+      });
+
+      $("btnCopyExport").addEventListener("click", () => copyText($("exportOutput").value));
+      $("btnDownloadExport").addEventListener("click", () => {
+        const content = $("exportOutput").value;
+        if (state.exportTab === "json") downloadFile("shotlist.json", content, "application/json");
+        else if (state.exportTab === "markdown") downloadFile("SHOTLIST.md", content, "text/markdown");
+        else downloadFile("prompt-shot-director.txt", content, "text/plain");
+      });
+
+      window.addEventListener("resize", drawSimulator);
+
+      let lastTs = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        const dt = Math.min(0.1, (now - lastTs) / 1000);
+        lastTs = now;
+        const shot = getSelectedShot();
+        if (state.playing && shot) {
+          state.progress = (state.progress + dt / shot.duration) % 1;
+          drawSimulator();
+        }
+      }
+
+      if (window.lucide) lucide.createIcons();
+      renderShotList();
+      drawSimulator();
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
