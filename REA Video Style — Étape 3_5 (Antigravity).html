@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REA Video Style — Étape 3/5 (Antigravity)</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background-color: #090b10;
+        color: #f3f4f6;
+      }
+      input[type="range"] {
+        accent-color: #f59e0b;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f131b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #2b3446;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#090b10] text-slate-100">
+    <!-- Top Bar -->
+    <header
+      class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800/80 bg-[#0d111a] flex-wrap"
+    >
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300"
+        >
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-tight">
+            REA Video Style
+            <span
+              class="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30"
+              >3 / 5</span
+            >
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            Rétro-ingénierie de style (REAS) · Extraction palette & Export vers Antigravity
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 text-xs font-medium cursor-pointer transition"
+        >
+          <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+          Analyser une image
+          <input
+            id="refImageInput"
+            type="file"
+            accept="image/*"
+            class="hidden"
+          />
+        </label>
+        <button
+          id="btnToggleExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition"
+        >
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          Export Antigravity
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <!-- Left: Style DNA Controls -->
+      <aside
+        class="w-full lg:w-96 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-[#0d111a] overflow-y-auto p-4 space-y-5 max-h-[55vh] lg:max-h-[calc(100vh-53px)]"
+      >
+        <!-- Identity -->
+        <section class="space-y-2.5">
+          <h2
+            class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+          >
+            <i data-lucide="sliders" class="w-3.5 h-3.5 text-amber-400"></i>
+            Identité du style
+          </h2>
+          <input
+            id="styleName"
+            type="text"
+            value="Documentaire 3D Cinématique"
+            placeholder="Nom du style..."
+            class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+          />
+          <div class="grid grid-cols-2 gap-2">
+            <select
+              id="styleGenre"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+            >
+              <option value="Documentaire 3D">Documentaire 3D</option>
+              <option value="Tech Minimaliste">Tech Minimaliste</option>
+              <option value="Cinéma Sombre">Cinéma Sombre</option>
+              <option value="Éducatif Lumineux">Éducatif Lumineux</option>
+            </select>
+            <select
+              id="lightingMood"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+            >
+              <option value="Contraste fort + Rim Light">Contraste + Rim</option>
+              <option value="Studio doux 3 points">Studio doux</option>
+              <option value="Néons / Cyber">Néons / Cyber</option>
+              <option value="Lumière naturelle chaude">Naturelle chaude</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Palette -->
+        <section class="space-y-2.5 pt-3 border-t border-slate-800/70">
+          <div class="flex items-center justify-between">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="palette" class="w-3.5 h-3.5 text-amber-400"></i>
+              Palette extraite (5 couleurs)
+            </h2>
+            <button
+              id="btnResetPalette"
+              class="text-[11px] text-slate-400 hover:text-amber-300 transition"
+            >
+              Défaut
+            </button>
+          </div>
+          <div id="paletteGrid" class="grid grid-cols-5 gap-2"></div>
+
+          <!-- Sélecteur universel (16,7M couleurs) + Bibliothèque complète -->
+          <div class="pt-2 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-400">Modifier le slot :</span>
+              <span id="activeSlotLabel" class="font-semibold text-amber-300">Accent 1</span>
+            </div>
+            <div id="slotButtons" class="grid grid-cols-5 gap-1"></div>
+
+            <!-- Spectre interactif complet -->
+            <div class="space-y-1.5">
+              <div class="relative w-full h-24 rounded-lg overflow-hidden border border-slate-700 cursor-crosshair">
+                <canvas id="spectrumCanvas" class="w-full h-full block"></canvas>
+                <div id="spectrumCursor" class="w-3.5 h-3.5 rounded-full border-2 border-white shadow absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="left:50%;top:50%"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[10px] text-slate-400">
+                <label class="space-y-0.5">
+                  <span class="flex justify-between">Teinte <strong id="valHue" class="text-slate-200">38°</strong></span>
+                  <input id="rangeHue" type="range" min="0" max="360" value="38" class="w-full" />
+                </label>
+                <label class="space-y-0.5">
+                  <span class="flex justify-between">Luminosité <strong id="valLight" class="text-slate-200">50%</strong></span>
+                  <input id="rangeLight" type="range" min="0" max="100" value="50" class="w-full" />
+                </label>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="hexPreviewDot" class="w-6 h-6 rounded-md border border-white/20 shrink-0" style="background:#f59e0b"></span>
+                <input id="hexDirectInput" type="text" value="#f59e0b" maxlength="7" placeholder="#RRGGBB" class="flex-1 rounded-md bg-slate-900 border border-slate-700 px-2 py-1 text-xs font-mono text-slate-100 uppercase focus:outline-none focus:border-amber-400" />
+                <span id="rgbReadout" class="text-[10px] font-mono text-slate-400 shrink-0">245,158,11</span>
+              </div>
+            </div>
+
+            <!-- Bibliothèque complète de 48 couleurs par familles -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-400">Toutes les familles (48 nuances)</span>
+                <span class="text-[10px] text-slate-500">16,7M via le spectre</span>
+              </div>
+              <div id="allColorsGrid" class="grid grid-cols-8 gap-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pacing & Typography -->
+        <section class="space-y-2.5 pt-3 border-t border-slate-800/70">
+          <h2
+            class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+          >
+            <i data-lucide="timer" class="w-3.5 h-3.5 text-amber-400"></i>
+            Rythme & Typographie
+          </h2>
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between text-slate-400">
+              <span>Durée moyenne d'un plan</span>
+              <strong id="valPace" class="text-slate-100">3.5s</strong>
+            </div>
+            <input
+              id="rangePace"
+              type="range"
+              min="1"
+              max="10"
+              step="0.5"
+              value="3.5"
+              class="w-full"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select
+              id="transitionStyle"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+            >
+              <option value="Coupe franche (Cut)">Cut franc</option>
+              <option value="Match cut caméra">Match cut</option>
+              <option value="Fondu enchaîné court">Fondu court</option>
+              <option value="Zoom / Whip pan">Whip pan</option>
+            </select>
+            <select
+              id="fontStyle"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+            >
+              <option value="Sans-serif géométrique">Sans-serif moderne</option>
+              <option value="Serif éditorial">Serif éditorial</option>
+              <option value="Monospace technique">Monospace tech</option>
+            </select>
+          </div>
+          <textarea
+            id="styleRules"
+            rows="3"
+            placeholder="Règles visuelles obligatoires..."
+            class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none"
+          >Pas de logos ni de texte parasite. Profondeur de champ marquée, mouvements de caméra fluides avec easing cubique et ombres douces cohérentes.</textarea>
+        </section>
+      </aside>
+
+      <!-- Right: Live Style Preview + Shot Remake List -->
+      <section class="flex-1 flex flex-col min-w-0 p-4 gap-4 overflow-y-auto">
+        <!-- Live Preview Frame -->
+        <div
+          class="rounded-xl bg-[#0d111a] border border-slate-800 p-4 space-y-3"
+        >
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="monitor" class="w-3.5 h-3.5 text-amber-400"></i>
+              Aperçu en direct du style (16:9)
+            </h2>
+            <span id="refStatus" class="text-[11px] text-slate-500"
+              >Aucune image de référence chargée</span
+            >
+          </div>
+
+          <div
+            id="previewCard"
+            class="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-700/70 flex flex-col justify-between p-5 lg:p-8 transition-colors duration-300"
+          >
+            <!-- Background image if loaded -->
+            <img
+              id="previewRefImg"
+              alt="Référence"
+              class="hidden absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+            />
+            <div class="relative z-10 flex items-center justify-between">
+              <span
+                id="prevBadge"
+                class="text-[11px] font-semibold px-2.5 py-1 rounded-full tracking-wide"
+                >Documentaire 3D</span
+              >
+              <span id="prevPace" class="font-mono text-xs opacity-80"
+                >~3.5s / plan</span
+              >
+            </div>
+
+            <div class="relative z-10 max-w-xl space-y-2">
+              <h3
+                id="prevTitle"
+                class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-tight"
+              >
+                Documentaire 3D Cinématique
+              </h3>
+              <p id="prevSubtitle" class="text-xs sm:text-sm opacity-90">
+                Contraste fort + Rim Light · Cut franc · Sans-serif géométrique
+              </p>
+            </div>
+
+            <div class="relative z-10 flex items-center gap-2">
+              <div id="prevSwatches" class="flex items-center gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shot Decomposition / Remake Plan -->
+        <div
+          class="rounded-xl bg-[#0d111a] border border-slate-800 p-4 space-y-3"
+        >
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="clapperboard" class="w-3.5 h-3.5 text-amber-400"></i>
+              Découpage des plans à reproduire
+            </h2>
+            <span id="shotCount" class="text-[11px] text-slate-500">3 plans</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input
+              id="shotTime"
+              type="text"
+              placeholder="00:00 - 00:04"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+            />
+            <select
+              id="shotType"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+            >
+              <option value="Plan large">Plan large</option>
+              <option value="Plan moyen">Plan moyen</option>
+              <option value="Gros plan">Gros plan</option>
+              <option value="Travelling">Travelling</option>
+              <option value="Plongée / Drone">Plongée / Drone</option>
+            </select>
+            <input
+              id="shotDesc"
+              type="text"
+              placeholder="Description visuelle du plan..."
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 sm:col-span-2 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div class="flex justify-end">
+            <button
+              id="btnAddShot"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ajouter le plan
+            </button>
+          </div>
+
+          <div id="shotsList" class="space-y-2 pt-1"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Export Overlay -->
+    <div
+      id="exportPanel"
+      class="hidden fixed inset-0 z-30 bg-[#090b10]/95 backdrop-blur-sm flex flex-col p-4 lg:p-6"
+    >
+      <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+        <div>
+          <h2 class="text-base font-semibold text-white">
+            Export REAS vers Google Antigravity
+          </h2>
+          <p class="text-xs text-slate-400">
+            Récupère ta fiche de style complète en prompt, <code>STYLE.md</code> ou JSON.
+          </p>
+        </div>
+        <button
+          id="btnCloseExport"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium"
+        >
+          Fermer
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+        <button
+          data-tab="prompt"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500 text-slate-950"
+        >
+          Prompt Antigravity
+        </button>
+        <button
+          data-tab="markdown"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          STYLE.md
+        </button>
+        <button
+          data-tab="json"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          JSON
+        </button>
+        <div class="flex-1"></div>
+        <button
+          id="btnCopyExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition"
+        >
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copier
+        </button>
+        <button
+          id="btnDownloadExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-medium transition"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Télécharger
+        </button>
+      </div>
+
+      <textarea
+        id="exportOutput"
+        readonly
+        class="flex-1 w-full rounded-xl bg-[#0d111a] border border-slate-800 p-4 font-mono text-xs text-amber-100 leading-relaxed focus:outline-none resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Hidden sampler canvas -->
+    <canvas id="samplerCanvas" class="hidden"></canvas>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"
+    ></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const DEFAULT_PALETTE = [
+        { role: "Fond", hex: "#0f172a" },
+        { role: "Surface", hex: "#1e293b" },
+        { role: "Accent 1", hex: "#f59e0b" },
+        { role: "Accent 2", hex: "#38bdf8" },
+        { role: "Texte", hex: "#f8fafc" },
+      ];
+
+      const state = {
+        styleName: "Documentaire 3D Cinématique",
+        genre: "Documentaire 3D",
+        lighting: "Contraste fort + Rim Light",
+        pace: 3.5,
+        transition: "Coupe franche (Cut)",
+        fontStyle: "Sans-serif géométrique",
+        rules:
+          "Pas de logos ni de texte parasite. Profondeur de champ marquée, mouvements de caméra fluides avec easing cubique et ombres douces cohérentes.",
+        palette: DEFAULT_PALETTE.map((c) => ({ ...c })),
+        activeSlot: 2,
+        hue: 38,
+        sat: 92,
+        light: 50,
+        exportTab: "prompt",
+        shots: [
+          {
+            id: 1,
+            time: "00:00 - 00:04",
+            type: "Plan large",
+            desc: "Ouverture atmosphérique sur le décor principal, brouillard léger.",
+          },
+          {
+            id: 2,
+            time: "00:04 - 00:09",
+            type: "Travelling",
+            desc: "Push-in latéral lent vers le sujet éclairé en rim light.",
+          },
+          {
+            id: 3,
+            time: "00:09 - 00:13",
+            type: "Gros plan",
+            desc: "Détail texture PBR métallique, coupe franche sur la voix off.",
+          },
+        ],
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0");
+        el.classList.add("opacity-100");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("opacity-100");
+          el.classList.add("opacity-0");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function rgbToHex(r, g, b) {
+        return (
+          "#" +
+          [r, g, b]
+            .map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"))
+            .join("")
+        );
+      }
+
+      function extractPaletteFromImage(img) {
+        const canvas = $("samplerCanvas");
+        const w = 64;
+        const h = 64;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+
+        const buckets = {};
+        for (let i = 0; i < data.length; i += 16) {
+          const r = Math.round(data[i] / 32) * 32;
+          const g = Math.round(data[i + 1] / 32) * 32;
+          const b = Math.round(data[i + 2] / 32) * 32;
+          const key = `${r},${g},${b}`;
+          buckets[key] = (buckets[key] || 0) + 1;
+        }
+        const sorted = Object.entries(buckets)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([k]) => {
+            const [r, g, b] = k.split(",").map(Number);
+            return rgbToHex(r, g, b);
+          });
+
+        while (sorted.length < 5) {
+          sorted.push(DEFAULT_PALETTE[sorted.length].hex);
+        }
+
+        // Sort darkest to lightest for clean roles
+        const lum = (hex) => {
+          const r = parseInt(hex.slice(1, 3), 16);
+          const g = parseInt(hex.slice(3, 5), 16);
+          const b = parseInt(hex.slice(5, 7), 16);
+          return 0.299 * r + 0.587 * g + 0.114 * b;
+        };
+        sorted.sort((a, b) => lum(a) - lum(b));
+
+        state.palette = state.palette.map((c, idx) => ({
+          role: c.role,
+          hex: sorted[idx],
+        }));
+        renderPalette();
+        renderPreview();
+      }
+
+      function renderPalette() {
+        const grid = $("paletteGrid");
+        grid.innerHTML = state.palette
+          .map(
+            (c, i) => `
+          <label class="flex flex-col items-center gap-1 cursor-pointer">
+            <input data-idx="${i}" type="color" value="${c.hex}" class="pal-input w-full h-10 rounded-lg border border-slate-700 bg-transparent cursor-pointer" />
+            <span class="text-[10px] text-slate-400 truncate max-w-full">${c.role}</span>
+            <span class="text-[9px] font-mono text-slate-500 uppercase">${c.hex}</span>
+          </label>`
+          )
+          .join("");
+
+        grid.querySelectorAll(".pal-input").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const idx = parseInt(e.target.dataset.idx, 10);
+            state.palette[idx].hex = e.target.value;
+            renderPalette();
+            renderPreview();
+          });
+        });
+      }
+
+      function renderPreview() {
+        const bg = state.palette[0].hex;
+        const surf = state.palette[1].hex;
+        const acc1 = state.palette[2].hex;
+        const acc2 = state.palette[3].hex;
+        const txt = state.palette[4].hex;
+
+        const card = $("previewCard");
+        card.style.background = `linear-gradient(135deg, ${bg} 0%, ${surf} 65%, ${acc1}33 100%)`;
+        card.style.color = txt;
+
+        const badge = $("prevBadge");
+        badge.textContent = state.genre;
+        badge.style.backgroundColor = acc1;
+        badge.style.color = "#090b10";
+
+        $("prevPace").textContent = `~${state.pace.toFixed(1)}s / plan`;
+        $("prevTitle").textContent = state.styleName || "Style sans nom";
+        $("prevSubtitle").textContent =
+          `${state.lighting} · ${state.transition} · ${state.fontStyle}`;
+
+        // Font family hint
+        if (state.fontStyle.includes("Serif")) {
+          $("prevTitle").style.fontFamily = "Georgia, Cambria, serif";
+        } else if (state.fontStyle.includes("Monospace")) {
+          $("prevTitle").style.fontFamily = "ui-monospace, monospace";
+        } else {
+          $("prevTitle").style.fontFamily = "'Inter', system-ui, sans-serif";
+        }
+
+        $("prevSwatches").innerHTML = state.palette
+          .map(
+            (c) =>
+              `<span title="${c.role}: ${c.hex}" style="background:${c.hex}" class="w-6 h-6 rounded-md border border-white/25 shadow"></span>`
+          )
+          .join("");
+      }
+
+      function renderShots() {
+        const list = $("shotsList");
+        $("shotCount").textContent =
+          state.shots.length + (state.shots.length > 1 ? " plans" : " plan");
+
+        if (state.shots.length === 0) {
+          list.innerHTML =
+            '<div class="py-5 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-lg">Ajoute des plans à reproduire ci-dessus.</div>';
+          return;
+        }
+
+        list.innerHTML = state.shots
+          .map(
+            (s, i) => `
+          <div class="flex items-start gap-3 rounded-lg bg-slate-900/90 border border-slate-800 p-2.5 text-xs">
+            <span class="w-6 h-6 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center justify-center font-semibold shrink-0">${i + 1}</span>
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-amber-200">${escapeHtml(s.time)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">${escapeHtml(s.type)}</span>
+              </div>
+              <p class="text-slate-200 leading-relaxed">${escapeHtml(s.desc)}</p>
+            </div>
+            <button data-del="${s.id}" class="del-shot text-slate-500 hover:text-rose-400 transition shrink-0" title="Supprimer">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>`
+          )
+          .join("");
+
+        list.querySelectorAll(".del-shot").forEach((b) => {
+          b.addEventListener("click", () => {
+            const id = parseInt(b.dataset.del, 10);
+            state.shots = state.shots.filter((x) => x.id !== id);
+            renderShots();
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Export builders
+      function buildPromptExport() {
+        const pal = state.palette.map((c) => `${c.role}: ${c.hex}`).join(" | ");
+        const shots = state.shots
+          .map((s, i) => `  ${i + 1}. [${s.time}] (${s.type}) ${s.desc}`)
+          .join("\n");
+        return [
+          `Applique exactement cette fiche de style REAS ("${state.styleName}") :`,
+          `- Genre : ${state.genre} | Eclairage : ${state.lighting}`,
+          `- Rythme : ~${state.pace.toFixed(1)}s par plan | Transitions : ${state.transition}`,
+          `- Typographie : ${state.fontStyle}`,
+          `- Palette (5 couleurs) : ${pal}`,
+          `- Regles : ${state.rules}`,
+          "",
+          `Plans a reproduire (${state.shots.length}) :`,
+          shots || "  (Aucun plan specifie)",
+        ].join("\n");
+      }
+
+      function buildMarkdownExport() {
+        const pal = state.palette.map((c) => `- **${c.role}** : \`${c.hex}\``).join("\n");
+        const shots = state.shots
+          .map((s, i) => `${i + 1}. **${s.time}** — \`${s.type}\` : ${s.desc}`)
+          .join("\n");
+        return [
+          `# STYLE.md — ${state.styleName}`,
+          "",
+          `- **Genre** : ${state.genre}`,
+          `- **Eclairage** : ${state.lighting}`,
+          `- **Rythme** : ~${state.pace.toFixed(1)}s / plan`,
+          `- **Transitions** : ${state.transition}`,
+          `- **Typographie** : ${state.fontStyle}`,
+          "",
+          "## Palette",
+          pal,
+          "",
+          "## Regles visuelles",
+          state.rules,
+          "",
+          "## Plans de reference",
+          shots || "_Aucun plan._",
+        ].join("\n");
+      }
+
+      function buildJsonExport() {
+        return JSON.stringify(
+          {
+            skill: "rea-video-style",
+            version: "1.0",
+            styleName: state.styleName,
+            genre: state.genre,
+            lighting: state.lighting,
+            pacingSeconds: state.pace,
+            transition: state.transition,
+            typography: state.fontStyle,
+            palette: state.palette,
+            rules: state.rules,
+            shots: state.shots,
+          },
+          null,
+          2
+        );
+      }
+
+      function refreshExportText() {
+        if (state.exportTab === "prompt") {
+          $("exportOutput").value = buildPromptExport();
+        } else if (state.exportTab === "markdown") {
+          $("exportOutput").value = buildMarkdownExport();
+        } else {
+          $("exportOutput").value = buildJsonExport();
+        }
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast("Copié dans le presse-papiers"))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copié dans le presse-papiers");
+        } catch (e) {
+          showToast("Sélectionne le texte puis Ctrl+C");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Téléchargement : " + filename);
+      }
+
+      // Wire events
+      $("refImageInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          extractPaletteFromImage(img);
+          $("previewRefImg").src = url;
+          $("previewRefImg").classList.remove("hidden");
+          $("refStatus").textContent = "Palette extraite : " + file.name;
+          showToast("5 couleurs extraites depuis l'image");
+        };
+        img.src = url;
+      });
+
+      $("styleName").addEventListener("input", (e) => {
+        state.styleName = e.target.value;
+        renderPreview();
+      });
+      $("styleGenre").addEventListener("change", (e) => {
+        state.genre = e.target.value;
+        renderPreview();
+      });
+      $("lightingMood").addEventListener("change", (e) => {
+        state.lighting = e.target.value;
+        renderPreview();
+      });
+      $("rangePace").addEventListener("input", (e) => {
+        state.pace = parseFloat(e.target.value);
+        $("valPace").textContent = state.pace.toFixed(1) + "s";
+        renderPreview();
+      });
+      $("transitionStyle").addEventListener("change", (e) => {
+        state.transition = e.target.value;
+        renderPreview();
+      });
+      $("fontStyle").addEventListener("change", (e) => {
+        state.fontStyle = e.target.value;
+        renderPreview();
+      });
+      $("styleRules").addEventListener("input", (e) => {
+        state.rules = e.target.value;
+      });
+
+      $("btnResetPalette").addEventListener("click", () => {
+        state.palette = DEFAULT_PALETTE.map((c) => ({ ...c }));
+        renderPalette();
+        renderPreview();
+        showToast("Palette par défaut restaurée");
+      });
+
+      $("btnAddShot").addEventListener("click", () => {
+        const time = $("shotTime").value.trim() || "00:13 - 00:17";
+        const type = $("shotType").value;
+        const desc = $("shotDesc").value.trim() || "Plan à décrire";
+        state.shots.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          time,
+          type,
+          desc,
+        });
+        $("shotTime").value = "";
+        $("shotDesc").value = "";
+        renderShots();
+        showToast("Plan ajouté");
+      });
+
+      $("btnToggleExport").addEventListener("click", () => {
+        refreshExportText();
+        $("exportPanel").classList.remove("hidden");
+      });
+      $("btnCloseExport").addEventListener("click", () => {
+        $("exportPanel").classList.add("hidden");
+      });
+
+      document.querySelectorAll(".export-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.exportTab = btn.dataset.tab;
+          document.querySelectorAll(".export-tab").forEach((b) => {
+            b.className =
+              "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700";
+          });
+          btn.className =
+            "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500 text-slate-950";
+          refreshExportText();
+        });
+      });
+
+      $("btnCopyExport").addEventListener("click", () => copyText($("exportOutput").value));
+      $("btnDownloadExport").addEventListener("click", () => {
+        const content = $("exportOutput").value;
+        if (state.exportTab === "json") {
+          downloadFile("style-profile.json", content, "application/json");
+        } else if (state.exportTab === "markdown") {
+          downloadFile("STYLE.md", content, "text/markdown");
+        } else {
+          downloadFile("prompt-reas-antigravity.txt", content, "text/plain");
+        }
+      });
+
+      const ALL_COLORS = [
+        // Neutres (8)
+        "#000000","#0f172a","#1e293b","#334155","#64748b","#94a3b8","#e2e8f0","#ffffff",
+        // Rouges & Corail (8)
+        "#450a0a","#7f1d1d","#b91c1c","#dc2626","#ef4444","#f87171","#fb7185","#be123c",
+        // Oranges, Cuivre & Or (8)
+        "#431407","#7c2d12","#c2410c","#ea580c","#f97316","#f59e0b","#fbbf24","#fde047",
+        // Verts & Emeraude (8)
+        "#052e16","#14532d","#15803d","#22c55e","#10b981","#059669","#34d399","#84cc16",
+        // Cyan, Turquoise & Bleus (8)
+        "#083344","#0e7490","#06b6d4","#38bdf8","#0284c7","#2563eb","#1d4ed8","#1e3a8a",
+        // Indigo, Violet & Rose (8)
+        "#1e1b4b","#4338ca","#6366f1","#7c3aed","#a855f7","#d946ef","#ec4899","#f43f5e",
+      ];
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        if (clean.length !== 6) return { r: 245, g: 158, b: 11 };
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16),
+        };
+      }
+
+      function hslToHex(h, s, l) {
+        s /= 100;
+        l /= 100;
+        const a = s * Math.min(l, 1 - l);
+        const f = (n) => {
+          const k = (n + h / 30) % 12;
+          const c = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+          return Math.round(255 * c).toString(16).padStart(2, "0");
+        };
+        return "#" + f(0) + f(8) + f(4);
+      }
+
+      function hexToHsl(hex) {
+        let { r, g, b } = hexToRgb(hex);
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+          else if (max === g) h = ((b - r) / d + 2) / 6;
+          else h = ((r - g) / d + 4) / 6;
+        }
+        return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+      }
+
+      function drawSpectrumCanvas() {
+        const canvas = $("spectrumCanvas");
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(180, Math.round(rect.width || 280));
+        const h = Math.max(80, Math.round(rect.height || 96));
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        // Horizontal rainbow hue
+        const hueGrad = ctx.createLinearGradient(0, 0, w, 0);
+        for (let i = 0; i <= 6; i++) {
+          hueGrad.addColorStop(i / 6, `hsl(${i * 60}, 100%, 50%)`);
+        }
+        ctx.fillStyle = hueGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Vertical white top -> transparent mid -> black bottom
+        const lumGrad = ctx.createLinearGradient(0, 0, 0, h);
+        lumGrad.addColorStop(0, "rgba(255,255,255,0.95)");
+        lumGrad.addColorStop(0.5, "rgba(255,255,255,0)");
+        lumGrad.addColorStop(0.5, "rgba(0,0,0,0)");
+        lumGrad.addColorStop(1, "rgba(0,0,0,0.95)");
+        ctx.fillStyle = lumGrad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      function syncColorPickerUI() {
+        const hex = state.palette[state.activeSlot].hex;
+        const { r, g, b } = hexToRgb(hex);
+        const hsl = hexToHsl(hex);
+        state.hue = hsl.h;
+        state.light = hsl.l;
+
+        $("activeSlotLabel").textContent = state.palette[state.activeSlot].role;
+        $("rangeHue").value = String(hsl.h);
+        $("valHue").textContent = hsl.h + "°";
+        $("rangeLight").value = String(hsl.l);
+        $("valLight").textContent = hsl.l + "%";
+        $("hexDirectInput").value = hex.toUpperCase();
+        $("hexPreviewDot").style.background = hex;
+        $("rgbReadout").textContent = `${r},${g},${b}`;
+
+        const cur = $("spectrumCursor");
+        cur.style.left = (hsl.h / 360) * 100 + "%";
+        cur.style.top = (100 - hsl.l) + "%";
+      }
+
+      function applyHexToActiveSlot(hex) {
+        if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+        state.palette[state.activeSlot].hex = hex.toLowerCase();
+        renderPalette();
+        renderPreview();
+        syncColorPickerUI();
+      }
+
+      function renderSlotButtons() {
+        const box = $("slotButtons");
+        box.innerHTML = state.palette
+          .map((c, idx) => {
+            const active = idx === state.activeSlot;
+            return `<button data-slot="${idx}" class="slot-btn px-1 py-1 rounded text-[10px] font-medium border transition truncate ${
+              active
+                ? "bg-amber-500 text-slate-950 border-amber-400"
+                : "bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-600"
+            }">${c.role}</button>`;
+          })
+          .join("");
+        box.querySelectorAll(".slot-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeSlot = parseInt(btn.dataset.slot, 10);
+            renderSlotButtons();
+            syncColorPickerUI();
+          });
+        });
+      }
+
+      function renderAllColorsGrid() {
+        const grid = $("allColorsGrid");
+        grid.innerHTML = ALL_COLORS.map(
+          (hex) =>
+            `<button data-hex="${hex}" title="${hex.toUpperCase()}" style="background:${hex}" class="swatch-all w-full aspect-square rounded border border-white/15 hover:scale-110 hover:border-white transition"></button>`
+        ).join("");
+        grid.querySelectorAll(".swatch-all").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applyHexToActiveSlot(btn.dataset.hex);
+            showToast(state.palette[state.activeSlot].role + " → " + btn.dataset.hex.toUpperCase());
+          });
+        });
+      }
+
+      let isDraggingSpectrum = false;
+      function pickFromSpectrumEvent(e) {
+        const canvas = $("spectrumCanvas");
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const h = Math.round(x * 360);
+        const l = Math.round((1 - y) * 100);
+        state.hue = h;
+        state.light = l;
+        applyHexToActiveSlot(hslToHex(h, 92, l));
+      }
+
+      const specCanvas = $("spectrumCanvas");
+      specCanvas.addEventListener("mousedown", (e) => { isDraggingSpectrum = true; pickFromSpectrumEvent(e); });
+      window.addEventListener("mousemove", (e) => { if (isDraggingSpectrum) pickFromSpectrumEvent(e); });
+      window.addEventListener("mouseup", () => { isDraggingSpectrum = false; });
+      specCanvas.addEventListener("touchstart", (e) => { isDraggingSpectrum = true; pickFromSpectrumEvent(e); }, { passive: true });
+      specCanvas.addEventListener("touchmove", (e) => { if (isDraggingSpectrum) pickFromSpectrumEvent(e); }, { passive: true });
+      specCanvas.addEventListener("touchend", () => { isDraggingSpectrum = false; });
+
+      $("rangeHue").addEventListener("input", (e) => {
+        state.hue = parseInt(e.target.value, 10);
+        applyHexToActiveSlot(hslToHex(state.hue, 92, state.light));
+      });
+      $("rangeLight").addEventListener("input", (e) => {
+        state.light = parseInt(e.target.value, 10);
+        applyHexToActiveSlot(hslToHex(state.hue, 92, state.light));
+      });
+      $("hexDirectInput").addEventListener("input", (e) => {
+        let val = e.target.value.trim();
+        if (!val.startsWith("#")) val = "#" + val;
+        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+          applyHexToActiveSlot(val);
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+      renderPalette();
+      renderSlotButtons();
+      renderAllColorsGrid();
+      drawSpectrumCanvas();
+      syncColorPickerUI();
+      renderPreview();
+      renderShots();
+    </script>
+  </body>
+</html>
