@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Webapp Testing QA — Étape 5/5 (Antigravity)</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background-color: #090b10;
+        color: #f3f4f6;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f131b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #2b3446;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#090b10] text-slate-100">
+    <!-- Top Bar -->
+    <header
+      class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800/80 bg-[#0d111a] flex-wrap"
+    >
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300"
+        >
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-tight">
+            Webapp Testing QA
+            <span
+              class="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+              >5 / 5</span
+            >
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            Audit technique HTML/Three.js · Checklist & script Playwright pour Antigravity
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 text-xs font-medium cursor-pointer transition"
+        >
+          <i data-lucide="file-code" class="w-3.5 h-3.5"></i>
+          Importer un HTML
+          <input id="htmlInput" type="file" accept=".html,.htm,.txt" class="hidden" />
+        </label>
+        <button
+          id="btnToggleExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-medium transition"
+        >
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          Export Antigravity
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <!-- Left: Code Input -->
+      <section
+        class="w-full lg:w-[44%] border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-[#0d111a] flex flex-col p-4 gap-3 max-h-[50vh] lg:max-h-[calc(100vh-53px)]"
+      >
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2
+            class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+          >
+            <i data-lucide="file-search" class="w-3.5 h-3.5 text-emerald-400"></i>
+            Code HTML / Three.js à tester
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btnLoadSample"
+              class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition"
+            >
+              Exemple
+            </button>
+            <button
+              id="btnRunAudit"
+              class="flex items-center gap-1 px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-[11px] transition"
+            >
+              <i data-lucide="play" class="w-3 h-3"></i> Lancer l'audit
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="codeInput"
+          placeholder="Colle ici le code HTML de ta scène 3D (ou importe un fichier .html)..."
+          class="flex-1 min-h-[200px] w-full rounded-xl bg-slate-950 border border-slate-800 p-3 font-mono text-[11px] text-emerald-100 leading-relaxed focus:outline-none focus:border-emerald-400 resize-none"
+        ></textarea>
+      </section>
+
+      <!-- Right: Score + Automated Checks + Manual Checklist -->
+      <section class="flex-1 flex flex-col min-w-0 p-4 gap-4 overflow-y-auto">
+        <!-- KPI Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-3">
+            <span class="text-[11px] text-slate-400 block">Score QA</span>
+            <strong id="kpiScore" class="text-xl font-bold text-emerald-400">0/100</strong>
+          </div>
+          <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-3">
+            <span class="text-[11px] text-slate-400 block">Validés</span>
+            <strong id="kpiPass" class="text-xl font-bold text-emerald-300">0</strong>
+          </div>
+          <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-3">
+            <span class="text-[11px] text-slate-400 block">Alertes</span>
+            <strong id="kpiWarn" class="text-xl font-bold text-amber-300">0</strong>
+          </div>
+          <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-3">
+            <span class="text-[11px] text-slate-400 block">Erreurs</span>
+            <strong id="kpiFail" class="text-xl font-bold text-rose-400">0</strong>
+          </div>
+        </div>
+
+        <!-- Automated Checks List -->
+        <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Résultats de l'audit automatique
+            </h2>
+            <span id="auditFileLabel" class="text-[11px] text-slate-500">scène-exemple.html</span>
+          </div>
+          <div id="resultsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Visual QA Checklist -->
+        <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Checklist visuelle avant export vidéo
+            </h2>
+            <span id="checklistProgress" class="font-mono text-[11px] text-emerald-300">0 / 6</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div
+              id="checklistBar"
+              class="h-full bg-emerald-500 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div id="checklistItems" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Export Overlay -->
+    <div
+      id="exportPanel"
+      class="hidden fixed inset-0 z-30 bg-[#090b10]/95 backdrop-blur-sm flex flex-col p-4 lg:p-6"
+    >
+      <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+        <div>
+          <h2 class="text-base font-semibold text-white">
+            Export QA & Playwright vers Google Antigravity
+          </h2>
+          <p class="text-xs text-slate-400">
+            Récupère le prompt de correction, un script Playwright prêt à lancer ou le rapport JSON.
+          </p>
+        </div>
+        <button
+          id="btnCloseExport"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium"
+        >
+          Fermer
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+        <button
+          data-tab="prompt"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500 text-slate-950"
+        >
+          Prompt de correction
+        </button>
+        <button
+          data-tab="playwright"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          test_scene.py (Playwright)
+        </button>
+        <button
+          data-tab="json"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          Rapport JSON
+        </button>
+        <div class="flex-1"></div>
+        <button
+          id="btnCopyExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition"
+        >
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copier
+        </button>
+        <button
+          id="btnDownloadExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-medium transition"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Télécharger
+        </button>
+      </div>
+
+      <textarea
+        id="exportOutput"
+        readonly
+        class="flex-1 w-full rounded-xl bg-[#0d111a] border border-slate-800 p-4 font-mono text-xs text-emerald-100 leading-relaxed focus:outline-none resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"
+    ></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const SAMPLE_HTML = `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ma Scene 3D</title>
+</head>
+<body>
+<script>
+window.__SCENE_META__ = { duration: 10, fps: 30, width: 1920, height: 1080 };
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+window.__setFrameTime = (t) => renderer.render(scene, camera);
+<\/script>
+</body>
+</html>`;
+
+      const CHECKLIST = [
+        { id: "c1", label: "Zéro erreur rouge dans la console" },
+        { id: "c2", label: "Sujet bien cadré à 0s, milieu et fin" },
+        { id: "c3", label: "Ombres douces non coupées sur le sol" },
+        { id: "c4", label: "Fluidité stable (aucun lag / blocage)" },
+        { id: "c5", label: "Format exact vérifié (16:9 ou 9:16)" },
+        { id: "c6", label: "Synchro propre avec la voix off / script" },
+      ];
+
+      const state = {
+        fileName: "scene-exemple.html",
+        results: [],
+        score: 0,
+        checked: {},
+        exportTab: "prompt",
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0");
+        el.classList.add("opacity-100");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("opacity-100");
+          el.classList.add("opacity-0");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function runAudit() {
+        const code = $("codeInput").value || "";
+        const checks = [
+          {
+            name: "Structure HTML5 (DOCTYPE + meta viewport)",
+            status:
+              /<!doctype html>/i.test(code) && /name=["']viewport["']/i.test(code)
+                ? "PASS"
+                : "WARN",
+            detail: "Garantit un affichage responsive correct sur mobile et navigateur.",
+          },
+          {
+            name: "Hook déterministe window.__setFrameTime(t)",
+            status: code.includes("__setFrameTime") ? "PASS" : "FAIL",
+            detail: code.includes("__setFrameTime")
+              ? "Indispensable pour capturer les frames exactes dans Antigravity."
+              : "Ajoute window.__setFrameTime = (t) => ... pour l'export vidéo.",
+          },
+          {
+            name: "Métadonnées window.__SCENE_META__",
+            status: code.includes("__SCENE_META__") ? "PASS" : "WARN",
+            detail: "Expose duration, fps, width et height aux scripts de test.",
+          },
+          {
+            name: "PreserveDrawingBuffer activé (captures PNG)",
+            status: /preserveDrawingBuffer\s*:\s*true/.test(code) ? "PASS" : "WARN",
+            detail: "Évite les captures d'écran noires lors du rendu automatique.",
+          },
+          {
+            name: "Ombres & Tone Mapping cinématique",
+            status:
+              /shadowMap\.enabled\s*=\s*true/.test(code) && /ACESFilmicToneMapping/.test(code)
+                ? "PASS"
+                : "WARN",
+            detail: "Améliore fortement le contraste et le réalisme PBR.",
+          },
+          {
+            name: "API Three.js obsolètes (sRGBEncoding / useLegacyLights)",
+            status:
+              /sRGBEncoding|useLegacyLights|new\s+THREE\.Geometry\b/.test(code)
+                ? "FAIL"
+                : "PASS",
+            detail: "Vérifie qu'aucune méthode dépréciée n'empêche le rendu.",
+          },
+          {
+            name: "Popups bloquantes (alert / confirm / prompt)",
+            status: /\b(alert|confirm|prompt)\s*\(/.test(code) ? "FAIL" : "PASS",
+            detail: "Les boîtes de dialogue natives bloquent les tests automatisés.",
+          },
+          {
+            name: "Balises <script> équilibrées",
+            status:
+              (code.match(/<script\b/gi) || []).length ===
+              (code.match(/<\/script>/gi) || []).length
+                ? "PASS"
+                : "FAIL",
+            detail: "Une balise <script> non fermée casse l'exécution entière.",
+          },
+        ];
+
+        state.results = checks;
+        const passCount = checks.filter((c) => c.status === "PASS").length;
+        const warnCount = checks.filter((c) => c.status === "WARN").length;
+        const failCount = checks.filter((c) => c.status === "FAIL").length;
+        const score = Math.max(
+          0,
+          Math.round(((passCount + warnCount * 0.5) / checks.length) * 100)
+        );
+        state.score = score;
+
+        $("kpiScore").textContent = `${score}/100`;
+        $("kpiPass").textContent = String(passCount);
+        $("kpiWarn").textContent = String(warnCount);
+        $("kpiFail").textContent = String(failCount);
+        $("auditFileLabel").textContent = state.fileName;
+
+        const list = $("resultsList");
+        list.innerHTML = checks
+          .map((c) => {
+            const style =
+              c.status === "PASS"
+                ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                : c.status === "WARN"
+                ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                : "bg-rose-500/15 text-rose-300 border-rose-500/30";
+            return `
+            <div class="flex items-start justify-between gap-3 rounded-lg bg-slate-900/80 border border-slate-800 p-2.5 text-xs">
+              <div class="space-y-0.5 min-w-0">
+                <p class="font-medium text-slate-100">${escapeHtml(c.name)}</p>
+                <p class="text-[11px] text-slate-400">${escapeHtml(c.detail)}</p>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded border text-[10px] font-bold ${style}">${c.status}</span>
+            </div>`;
+          })
+          .join("");
+      }
+
+      function renderChecklist() {
+        const box = $("checklistItems");
+        box.innerHTML = CHECKLIST.map((item) => {
+          const isChecked = !!state.checked[item.id];
+          return `
+            <label class="flex items-center gap-2.5 rounded-lg border p-2.5 cursor-pointer transition ${
+              isChecked
+                ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-100"
+                : "bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600"
+            }">
+              <input data-id="${item.id}" type="checkbox" ${isChecked ? "checked" : ""} class="chk-item accent-emerald-500 w-4 h-4 shrink-0" />
+              <span>${escapeHtml(item.label)}</span>
+            </label>`;
+        }).join("");
+
+        const done = CHECKLIST.filter((i) => state.checked[i.id]).length;
+        $("checklistProgress").textContent = `${done} / ${CHECKLIST.length}`;
+        $("checklistBar").style.width = `${Math.round((done / CHECKLIST.length) * 100)}%`;
+
+        box.querySelectorAll(".chk-item").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            state.checked[e.target.dataset.id] = e.target.checked;
+            renderChecklist();
+          });
+        });
+      }
+
+      // Export builders
+      function buildPromptExport() {
+        const issues = state.results.filter((r) => r.status !== "PASS");
+        const lines = [
+          `/webapp-testing Corrige les points suivants sur "${state.fileName}" (Score actuel : ${state.score}/100) :`,
+          "",
+        ];
+        if (issues.length === 0) {
+          lines.push("- Aucun probleme technique detecte ! Pret pour la capture frame par frame.");
+        } else {
+          issues.forEach((i) => lines.push(`- [${i.status}] ${i.name} -> ${i.detail}`));
+        }
+        return lines.join("\n");
+      }
+
+      function buildPlaywrightScript() {
+        return `from playwright.sync_api import sync_playwright
+import pathlib
+
+url = pathlib.Path("${state.fileName}").resolve().as_uri()
+errors = []
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width": 1280, "height": 720})
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.goto(url)
+    page.wait_for_timeout(1500)
+    for t in [0, 5, 10]:
+        page.evaluate(f"if (window.__setFrameTime) window.__setFrameTime({t});")
+        page.wait_for_timeout(200)
+        page.screenshot(path=f"qa_frame_{t}s.png")
+    browser.close()
+
+print("Erreurs console:", len(errors), errors)
+`;
+      }
+
+      function buildJsonExport() {
+        return JSON.stringify(
+          {
+            skill: "webapp-testing",
+            fileName: state.fileName,
+            score: state.score,
+            checks: state.results,
+          },
+          null,
+          2
+        );
+      }
+
+      function refreshExportText() {
+        if (state.exportTab === "prompt") $("exportOutput").value = buildPromptExport();
+        else if (state.exportTab === "playwright") $("exportOutput").value = buildPlaywrightScript();
+        else $("exportOutput").value = buildJsonExport();
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast("Copié dans le presse-papiers"))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copié dans le presse-papiers");
+        } catch (e) {
+          showToast("Sélectionne le texte puis Ctrl+C");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Téléchargement : " + filename);
+      }
+
+      // Wire events
+      $("htmlInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        state.fileName = file.name;
+        const reader = new FileReader();
+        reader.onload = () => {
+          $("codeInput").value = reader.result || "";
+          runAudit();
+          showToast("Audit terminé : " + file.name);
+        };
+        reader.readAsText(file);
+      });
+
+      $("btnLoadSample").addEventListener("click", () => {
+        state.fileName = "scene-exemple.html";
+        $("codeInput").value = SAMPLE_HTML;
+        runAudit();
+        showToast("Exemple chargé et audité");
+      });
+
+      $("btnRunAudit").addEventListener("click", () => {
+        runAudit();
+        showToast("Audit QA mis à jour");
+      });
+
+      $("btnToggleExport").addEventListener("click", () => {
+        refreshExportText();
+        $("exportPanel").classList.remove("hidden");
+      });
+      $("btnCloseExport").addEventListener("click", () => {
+        $("exportPanel").classList.add("hidden");
+      });
+
+      document.querySelectorAll(".export-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.exportTab = btn.dataset.tab;
+          document.querySelectorAll(".export-tab").forEach((b) => {
+            b.className =
+              "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700";
+          });
+          btn.className =
+            "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500 text-slate-950";
+          refreshExportText();
+        });
+      });
+
+      $("btnCopyExport").addEventListener("click", () => copyText($("exportOutput").value));
+      $("btnDownloadExport").addEventListener("click", () => {
+        const content = $("exportOutput").value;
+        if (state.exportTab === "json") downloadFile("qa-report.json", content, "application/json");
+        else if (state.exportTab === "playwright") downloadFile("test_scene.py", content, "text/x-python");
+        else downloadFile("prompt-qa-antigravity.txt", content, "text/plain");
+      });
+
+      if (window.lucide) lucide.createIcons();
+      $("codeInput").value = SAMPLE_HTML;
+      runAudit();
+      renderChecklist();
+    </script>
+  </body>
+</html>
