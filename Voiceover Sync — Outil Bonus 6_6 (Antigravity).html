@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voiceover Sync — Outil Bonus 6/6 (Antigravity)</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background-color: #090b10;
+        color: #f3f4f6;
+      }
+      input[type="range"] {
+        accent-color: #06b6d4;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f131b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #2b3446;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#090b10] text-slate-100">
+    <!-- Top Bar -->
+    <header
+      class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800/80 bg-[#0d111a] flex-wrap"
+    >
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300"
+        >
+          <i data-lucide="mic" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-tight">
+            Voiceover Sync
+            <span
+              class="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+              >Bonus 6</span
+            >
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            Test de style de voix · Timestamps script & connecteur Antigravity
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span
+          id="totalDurPill"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs text-cyan-200"
+          >Durée : 0.0s</span
+        >
+        <button
+          id="btnToggleExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition"
+        >
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          Export Antigravity
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <!-- Left: Voice Style & Settings -->
+      <aside
+        class="w-full lg:w-96 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-[#0d111a] overflow-y-auto p-4 space-y-5 max-h-[55vh] lg:max-h-[calc(100vh-53px)]"
+      >
+        <!-- Voice Style Presets -->
+        <section class="space-y-2.5">
+          <h2
+            class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+          >
+            <i data-lucide="audio-waveform" class="w-3.5 h-3.5 text-cyan-400"></i>
+            Style de voix recommandé
+          </h2>
+          <div id="styleButtons" class="grid grid-cols-1 gap-1.5"></div>
+        </section>
+
+        <!-- Voice Selector & Tuning -->
+        <section class="space-y-3 pt-3 border-t border-slate-800/70 text-xs">
+          <h2
+            class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+          >
+            <i data-lucide="sliders" class="w-3.5 h-3.5 text-cyan-400"></i>
+            Voix locale (Aperçu gratuit)
+          </h2>
+          <select
+            id="voiceSelect"
+            class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400"
+          >
+            <option value="">Voix par défaut du navigateur</option>
+          </select>
+
+          <label class="space-y-1 block">
+            <span class="text-slate-400 flex justify-between"
+              >Vitesse (débit)
+              <strong id="valRate" class="text-slate-100">0.95x</strong></span
+            >
+            <input
+              id="rangeRate"
+              type="range"
+              min="0.6"
+              max="1.5"
+              step="0.05"
+              value="0.95"
+              class="w-full"
+            />
+          </label>
+          <label class="space-y-1 block">
+            <span class="text-slate-400 flex justify-between"
+              >Tonalité (Pitch)
+              <strong id="valPitch" class="text-slate-100">0.90</strong></span
+            >
+            <input
+              id="rangePitch"
+              type="range"
+              min="0.5"
+              max="1.5"
+              step="0.05"
+              value="0.90"
+              class="w-full"
+            />
+          </label>
+          <label class="space-y-1 block">
+            <span class="text-slate-400 flex justify-between"
+              >Pause entre phrases
+              <strong id="valPause" class="text-slate-100">0.6s</strong></span
+            >
+            <input
+              id="rangePause"
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value="0.6"
+              class="w-full"
+            />
+          </label>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button
+              id="btnTestGreeting"
+              class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition"
+            >
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              Tester (« Salut ! »)
+            </button>
+            <button
+              id="btnStopVoice"
+              class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
+              title="Arrêter la lecture"
+            >
+              <i data-lucide="square" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <p id="speechNotice" class="text-[11px] text-slate-500 leading-relaxed">
+            L'aperçu utilise la voix gratuite de ton appareil (Web Speech API). Pour une voix studio commerciale finale (MP3/WAV), utilise l'export Antigravity.
+          </p>
+        </section>
+      </aside>
+
+      <!-- Right: Script Editor + Synchronized Segments -->
+      <section class="flex-1 flex flex-col min-w-0 p-4 gap-4 overflow-y-auto">
+        <!-- Script Input -->
+        <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-cyan-400"></i>
+              Ton script (1 phrase par plan ou séparées par des points)
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btnPlayAll"
+                class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition"
+              >
+                <i data-lucide="play" class="w-3 h-3"></i> Tout écouter
+              </button>
+              <button
+                id="btnAnalyzeScript"
+                class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-medium transition"
+              >
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i> Découper
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="scriptInput"
+            rows="4"
+            placeholder="Écris ou colle ton script ici..."
+            class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs sm:text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-cyan-400 resize-y"
+          >Salut ! Bienvenue dans ce nouveau documentaire en 3D. Aujourd'hui, on découvre comment construire des mondes cinématiques uniquement avec du code. Regarde comment la lumière découpe la silhouette et guide le regard. Abonne-toi pour voir la suite de la création.</textarea>
+        </div>
+
+        <!-- Synchronized Timeline Segments -->
+        <div class="rounded-xl bg-[#0d111a] border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
+            >
+              <i data-lucide="timer" class="w-3.5 h-3.5 text-cyan-400"></i>
+              Découpage horodaté synchronisé (prêt pour Shot Director & Three.js)
+            </h2>
+            <span id="segmentCount" class="text-[11px] text-slate-500">0 segment</span>
+          </div>
+          <div id="segmentsList" class="space-y-2"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Export Overlay -->
+    <div
+      id="exportPanel"
+      class="hidden fixed inset-0 z-30 bg-[#090b10]/95 backdrop-blur-sm flex flex-col p-4 lg:p-6"
+    >
+      <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+        <div>
+          <h2 class="text-base font-semibold text-white">
+            Export Voiceover vers Google Antigravity
+          </h2>
+          <p class="text-xs text-slate-400">
+            Récupère le prompt de synchro, le JSON horodaté ou le script Python TTS (Kokoro Apache 2.0 / API commerciale).
+          </p>
+        </div>
+        <button
+          id="btnCloseExport"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium"
+        >
+          Fermer
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+        <button
+          data-tab="prompt"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500 text-slate-950"
+        >
+          Prompt Antigravity
+        </button>
+        <button
+          data-tab="json"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          voiceover-plan.json
+        </button>
+        <button
+          data-tab="python"
+          class="export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700"
+        >
+          generate_voice.py
+        </button>
+        <div class="flex-1"></div>
+        <button
+          id="btnCopyExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition"
+        >
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copier
+        </button>
+        <button
+          id="btnDownloadExport"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-medium transition"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Télécharger
+        </button>
+      </div>
+
+      <textarea
+        id="exportOutput"
+        readonly
+        class="flex-1 w-full rounded-xl bg-[#0d111a] border border-slate-800 p-4 font-mono text-xs text-cyan-100 leading-relaxed focus:outline-none resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"
+    ></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const VOICE_STYLES = [
+        {
+          id: "doc",
+          name: "Documentaire calme & grave",
+          desc: "Posé, immersif, pauses marquées (idéal 3D).",
+          rate: 0.92,
+          pitch: 0.85,
+          pause: 0.7,
+          sample: "Salut. Prépare-toi à découvrir une histoire fascinante, reconstruite image par image en trois dimensions.",
+        },
+        {
+          id: "short",
+          name: "Dynamique YouTube / Shorts",
+          desc: "Rythme rapide, accroche directe, peu de pauses.",
+          rate: 1.15,
+          pitch: 1.05,
+          pause: 0.25,
+          sample: "Salut ! Tu veux créer des vidéos virales en 3D sans logiciel compliqué ? Regarde ça tout de suite !",
+        },
+        {
+          id: "mystery",
+          name: "Mystère & Suspense",
+          desc: "Voix basse, lente, silences dramatiques.",
+          rate: 0.85,
+          pitch: 0.75,
+          pause: 1.1,
+          sample: "Salut... Ce que personne ne t'a jamais montré se cache juste derrière cette porte.",
+        },
+        {
+          id: "edu",
+          name: "Pédagogique & Clair",
+          desc: "Naturel, articulé, parfait pour les tutos.",
+          rate: 1.0,
+          pitch: 1.0,
+          pause: 0.5,
+          sample: "Salut ! Dans cette étape, on va voir simplement comment connecter chaque outil ensemble.",
+        },
+      ];
+
+      const state = {
+        styleId: "doc",
+        rate: 0.92,
+        pitch: 0.85,
+        pause: 0.7,
+        voiceName: "",
+        segments: [],
+        totalDuration: 0,
+        exportTab: "prompt",
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0");
+        el.classList.add("opacity-100");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("opacity-100");
+          el.classList.add("opacity-0");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderStyleButtons() {
+        const box = $("styleButtons");
+        box.innerHTML = VOICE_STYLES.map((s) => {
+          const active = s.id === state.styleId;
+          return `
+            <button data-style="${s.id}" class="style-btn text-left rounded-lg border p-2.5 transition ${
+              active
+                ? "bg-cyan-500/15 border-cyan-500/60 text-white"
+                : "bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600"
+            }">
+              <div class="text-xs font-semibold">${s.name}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${s.desc}</div>
+            </button>`;
+        }).join("");
+
+        box.querySelectorAll(".style-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = VOICE_STYLES.find((x) => x.id === btn.dataset.style);
+            if (!found) return;
+            state.styleId = found.id;
+            state.rate = found.rate;
+            state.pitch = found.pitch;
+            state.pause = found.pause;
+            $("rangeRate").value = String(found.rate);
+            $("rangePitch").value = String(found.pitch);
+            $("rangePause").value = String(found.pause);
+            $("valRate").textContent = found.rate.toFixed(2) + "x";
+            $("valPitch").textContent = found.pitch.toFixed(2);
+            $("valPause").textContent = found.pause.toFixed(1) + "s";
+            renderStyleButtons();
+            analyzeScript();
+            showToast("Style appliqué : " + found.name);
+          });
+        });
+      }
+
+      let availableVoices = [];
+      function populateVoices() {
+        if (!("speechSynthesis" in window)) {
+          $("speechNotice").textContent =
+            "La lecture audio locale n'est pas disponible sur ce navigateur, mais le découpage horodaté et l'export fonctionnent.";
+          return;
+        }
+        const voices = window.speechSynthesis.getVoices() || [];
+        // Prefer French voices first
+        availableVoices = voices.slice().sort((a, b) => {
+          const af = a.lang.toLowerCase().startsWith("fr") ? 0 : 1;
+          const bf = b.lang.toLowerCase().startsWith("fr") ? 0 : 1;
+          return af - bf;
+        });
+        const sel = $("voiceSelect");
+        if (availableVoices.length === 0) return;
+        sel.innerHTML =
+          '<option value="">Voix par défaut du navigateur</option>' +
+          availableVoices
+            .map(
+              (v) =>
+                `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+            )
+            .join("");
+        const firstFr = availableVoices.find((v) => v.lang.toLowerCase().startsWith("fr"));
+        if (firstFr) {
+          sel.value = firstFr.name;
+          state.voiceName = firstFr.name;
+        }
+      }
+
+      function speakText(text) {
+        if (!("speechSynthesis" in window)) {
+          showToast("Web Speech API indisponible ici");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "fr-FR";
+        utter.rate = state.rate;
+        utter.pitch = state.pitch;
+        if (state.voiceName) {
+          const match = availableVoices.find((v) => v.name === state.voiceName);
+          if (match) utter.voice = match;
+        }
+        window.speechSynthesis.speak(utter);
+      }
+
+      function analyzeScript() {
+        const raw = ($("scriptInput").value || "").trim();
+        const parts = raw
+          ? raw
+              .split(/(?<=[.!?])\s+|\n+/)
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [];
+
+        const wordsPerSec = 2.45 * state.rate;
+        let cursor = 0;
+        const segments = parts.map((text, idx) => {
+          const words = text.split(/\s+/).filter(Boolean).length;
+          const speechDur = Math.max(1.2, words / wordsPerSec);
+          const start = cursor;
+          const end = start + speechDur;
+          cursor = end + (idx < parts.length - 1 ? state.pause : 0);
+          return {
+            index: idx + 1,
+            text,
+            words,
+            start: Number(start.toFixed(2)),
+            end: Number(end.toFixed(2)),
+            duration: Number(speechDur.toFixed(2)),
+          };
+        });
+
+        state.segments = segments;
+        state.totalDuration = Number(cursor.toFixed(2));
+        $("totalDurPill").textContent = `Durée : ${state.totalDuration.toFixed(1)}s`;
+        $("segmentCount").textContent =
+          segments.length + (segments.length > 1 ? " segments" : " segment");
+
+        const list = $("segmentsList");
+        if (segments.length === 0) {
+          list.innerHTML =
+            '<div class="py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-lg">Colle ton script au-dessus pour générer le découpage horodaté.</div>';
+          return;
+        }
+
+        list.innerHTML = segments
+          .map(
+            (seg) => `
+          <div class="rounded-lg bg-slate-900/85 border border-slate-800 p-3 flex items-start gap-3 text-xs">
+            <span class="w-6 h-6 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center justify-center font-bold shrink-0">${seg.index}</span>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-cyan-300">${seg.start.toFixed(1)}s → ${seg.end.toFixed(1)}s</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${seg.duration.toFixed(1)}s · ${seg.words} mots</span>
+              </div>
+              <p class="text-slate-200 leading-relaxed">${escapeHtml(seg.text)}</p>
+            </div>
+            <button data-speak="${seg.index - 1}" class="speak-seg p-1.5 rounded-md bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 transition shrink-0" title="Écouter ce segment">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>`
+          )
+          .join("");
+
+        list.querySelectorAll(".speak-seg").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const seg = state.segments[parseInt(btn.dataset.speak, 10)];
+            if (seg) speakText(seg.text);
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Export builders
+      function buildPromptExport() {
+        const styleObj = VOICE_STYLES.find((x) => x.id === state.styleId) || VOICE_STYLES[0];
+        const lines = [
+          `Synchronise ma scene 3D (Three.js) et ma shotlist (Shot Director) sur cette voix off :`,
+          `- Style de voix : ${styleObj.name} (vitesse ${state.rate.toFixed(2)}x, pitch ${state.pitch.toFixed(2)}, pause ${state.pause.toFixed(1)}s)`,
+          `- Duree totale estimee : ${state.totalDuration.toFixed(1)}s`,
+          "",
+          "Segments horodates :",
+        ];
+        state.segments.forEach((s) => {
+          lines.push(`- Plan ${s.index} [${s.start.toFixed(1)}s -> ${s.end.toFixed(1)}s] : "${s.text}"`);
+        });
+        return lines.join("\n");
+      }
+
+      function buildJsonExport() {
+        const styleObj = VOICE_STYLES.find((x) => x.id === state.styleId) || VOICE_STYLES[0];
+        return JSON.stringify(
+          {
+            tool: "voiceover-sync",
+            style: styleObj.name,
+            rate: state.rate,
+            pitch: state.pitch,
+            pauseSeconds: state.pause,
+            totalDurationSeconds: state.totalDuration,
+            segments: state.segments,
+          },
+          null,
+          2
+        );
+      }
+
+      function buildPythonExport() {
+        return `# generate_voice.py — Generation locale commerciale (Kokoro-82M Apache 2.0 pour EN)
+# Installation : pip install kokoro>=0.9.4 soundfile torch (+ espeak-ng)
+# Pour le francais commercial, connecte Azure AI Speech (F0/S0), Gemini TTS ou ElevenLabs.
+
+import json
+import numpy as np
+import soundfile as sf
+
+PLAN = ${buildJsonExport()}
+
+# Exemple avec Kokoro-82M (anglais, licence Apache 2.0 commerciale) :
+# from kokoro import KPipeline
+# pipeline = KPipeline(lang_code='a')
+# chunks = []
+# for seg in PLAN["segments"]:
+#     for _, _, audio in pipeline(seg["text"], voice="af_heart", speed=PLAN["rate"]):
+#         chunks.append(audio)
+#     chunks.append(np.zeros(int(24000 * PLAN["pauseSeconds"])))
+# sf.write("voiceover.wav", np.concatenate(chunks), 24000)
+
+print(f"Plan charge : {len(PLAN['segments'])} segments, duree estimee {PLAN['totalDurationSeconds']}s")
+`;
+      }
+
+      function refreshExportText() {
+        if (state.exportTab === "prompt") $("exportOutput").value = buildPromptExport();
+        else if (state.exportTab === "json") $("exportOutput").value = buildJsonExport();
+        else $("exportOutput").value = buildPythonExport();
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast("Copié dans le presse-papiers"))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copié dans le presse-papiers");
+        } catch (e) {
+          showToast("Sélectionne le texte puis Ctrl+C");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Téléchargement : " + filename);
+      }
+
+      // Wire events
+      $("voiceSelect").addEventListener("change", (e) => {
+        state.voiceName = e.target.value;
+      });
+      $("rangeRate").addEventListener("input", (e) => {
+        state.rate = parseFloat(e.target.value);
+        $("valRate").textContent = state.rate.toFixed(2) + "x";
+        analyzeScript();
+      });
+      $("rangePitch").addEventListener("input", (e) => {
+        state.pitch = parseFloat(e.target.value);
+        $("valPitch").textContent = state.pitch.toFixed(2);
+      });
+      $("rangePause").addEventListener("input", (e) => {
+        state.pause = parseFloat(e.target.value);
+        $("valPause").textContent = state.pause.toFixed(1) + "s";
+        analyzeScript();
+      });
+      $("btnTestGreeting").addEventListener("click", () => {
+        const s = VOICE_STYLES.find((x) => x.id === state.styleId) || VOICE_STYLES[0];
+        speakText(s.sample);
+        showToast("Lecture de l'exemple « Salut ! »");
+      });
+      $("btnStopVoice").addEventListener("click", () => {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+      $("btnPlayAll").addEventListener("click", () => {
+        const full = ($("scriptInput").value || "").trim();
+        if (full) speakText(full);
+      });
+      $("btnAnalyzeScript").addEventListener("click", () => {
+        analyzeScript();
+        showToast("Script découpé et synchronisé");
+      });
+      $("scriptInput").addEventListener("input", analyzeScript);
+
+      $("btnToggleExport").addEventListener("click", () => {
+        refreshExportText();
+        $("exportPanel").classList.remove("hidden");
+      });
+      $("btnCloseExport").addEventListener("click", () => {
+        $("exportPanel").classList.add("hidden");
+      });
+
+      document.querySelectorAll(".export-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.exportTab = btn.dataset.tab;
+          document.querySelectorAll(".export-tab").forEach((b) => {
+            b.className =
+              "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700";
+          });
+          btn.className =
+            "export-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500 text-slate-950";
+          refreshExportText();
+        });
+      });
+
+      $("btnCopyExport").addEventListener("click", () => copyText($("exportOutput").value));
+      $("btnDownloadExport").addEventListener("click", () => {
+        const content = $("exportOutput").value;
+        if (state.exportTab === "json") downloadFile("voiceover-plan.json", content, "application/json");
+        else if (state.exportTab === "python") downloadFile("generate_voice.py", content, "text/x-python");
+        else downloadFile("prompt-voiceover-antigravity.txt", content, "text/plain");
+      });
+
+      if (window.lucide) lucide.createIcons();
+      renderStyleButtons();
+      populateVoices();
+      if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      analyzeScript();
+    </script>
+  </body>
+</html>
