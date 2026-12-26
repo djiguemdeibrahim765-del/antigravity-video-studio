@@ -108,22 +108,22 @@
           <label class="space-y-1 block">
             <span class="text-slate-400 flex justify-between"
               >Vitesse (débit)
-              <strong id="valRate" class="text-slate-100">0.95x</strong></span
+              <strong id="valRate" class="text-slate-100">0.92x</strong></span
             >
             <input
               id="rangeRate"
               type="range"
               min="0.6"
               max="1.5"
-              step="0.05"
-              value="0.95"
+              step="0.01"
+              value="0.92"
               class="w-full"
             />
           </label>
           <label class="space-y-1 block">
             <span class="text-slate-400 flex justify-between"
               >Tonalité (Pitch)
-              <strong id="valPitch" class="text-slate-100">0.90</strong></span
+              <strong id="valPitch" class="text-slate-100">0.85</strong></span
             >
             <input
               id="rangePitch"
@@ -131,22 +131,22 @@
               min="0.5"
               max="1.5"
               step="0.05"
-              value="0.90"
+              value="0.85"
               class="w-full"
             />
           </label>
           <label class="space-y-1 block">
             <span class="text-slate-400 flex justify-between"
               >Pause entre phrases
-              <strong id="valPause" class="text-slate-100">0.6s</strong></span
+              <strong id="valPause" class="text-slate-100">0.7s</strong></span
             >
             <input
               id="rangePause"
               type="range"
               min="0"
               max="2"
-              step="0.1"
-              value="0.6"
+              step="0.05"
+              value="0.7"
               class="w-full"
             />
           </label>
@@ -425,10 +425,15 @@
                 `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
             )
             .join("");
-        const firstFr = availableVoices.find((v) => v.lang.toLowerCase().startsWith("fr"));
-        if (firstFr) {
-          sel.value = firstFr.name;
-          state.voiceName = firstFr.name;
+        const existing = state.voiceName && availableVoices.find((v) => v.name === state.voiceName);
+        if (existing) {
+          sel.value = existing.name;
+        } else {
+          const firstFr = availableVoices.find((v) => v.lang.toLowerCase().startsWith("fr"));
+          if (firstFr) {
+            sel.value = firstFr.name;
+            state.voiceName = firstFr.name;
+          }
         }
       }
 
@@ -522,7 +527,7 @@
       function buildPromptExport() {
         const styleObj = VOICE_STYLES.find((x) => x.id === state.styleId) || VOICE_STYLES[0];
         const lines = [
-          `Synchronise ma scene 3D (Three.js) et ma shotlist (Shot Director) sur cette voix off :`,
+          `/voiceover-sync Synchronise ma scene 3D (Three.js) et ma shotlist (Shot Director) sur cette voix off :`,
           `- Style de voix : ${styleObj.name} (vitesse ${state.rate.toFixed(2)}x, pitch ${state.pitch.toFixed(2)}, pause ${state.pause.toFixed(1)}s)`,
           `- Duree totale estimee : ${state.totalDuration.toFixed(1)}s`,
           "",
@@ -538,6 +543,7 @@
         const styleObj = VOICE_STYLES.find((x) => x.id === state.styleId) || VOICE_STYLES[0];
         return JSON.stringify(
           {
+            skill: "voiceover-sync",
             tool: "voiceover-sync",
             style: styleObj.name,
             rate: state.rate,
